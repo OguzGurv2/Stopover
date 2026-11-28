@@ -2,7 +2,7 @@ import { getAccommodationDetail } from '@stopover/domain';
 import { catalog } from '@stopover/fixtures';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { BookingFlow } from '@/features/reservations';
+import { BookingFlow } from '@/features/reservations/booking/booking-flow';
 
 export const dynamicParams = false;
 

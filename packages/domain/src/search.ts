@@ -26,15 +26,11 @@ import { validateStayDates } from './dates.js';
 import { priceStay } from './pricing.js';
 import { hashString } from './random.js';
 import { decodeBase64Url, encodeBase64Url } from './base64url.js';
+import { normalizeText } from './text.js';
 
 export interface SearchContext extends DomainContext {
   /** Defaults to `SEARCH_PAGE_SIZE` (12). */
   pageSize?: number;
-}
-
-/** Lower-case, accent-free text for matching ("Príncipe" matches "principe"). */
-export function normalizeText(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }
 
 function matchesText(

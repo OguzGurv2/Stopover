@@ -2,7 +2,7 @@ import { DEFAULT_SEARCH_QUERY } from '@stopover/contracts';
 import { searchStays } from '@stopover/domain';
 import { catalog, CATALOG_ANCHOR_DATE, INVENTORY_SEED } from '@stopover/fixtures';
 import { Suspense } from 'react';
-import { SearchPage, StaticSearchPage } from '@/features/marketplace';
+import { SearchPage, StaticSearchPage } from '@/features/marketplace/search/search-page';
 
 /**
  * Pre-rendered at build time: the recommended stays for the default query (no dates, so no

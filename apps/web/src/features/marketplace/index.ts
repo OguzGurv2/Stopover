@@ -1,10 +1,12 @@
 /**
- * Marketplace feature: search, results, stay details and the visual pieces other features may
- * reuse. Other modules import from here only, never from files inside the folder.
+ * Marketplace feature: the pieces other features may reuse (cards, illustrations, prices,
+ * cancellation terms). Other modules import from here only, never from files inside the folder.
+ *
+ * Route components are not exported here on purpose. Each route in `app/` imports its page
+ * entry directly (`search/search-page`, `details/stay-details`): a shared barrel would attach
+ * every page's client components to every route's bundle.
  */
-export { SearchPage, StaticSearchPage, type SearchPageProps } from './search/search-page';
 export type { DestinationOption } from './search/search-form';
-export { StayDetails, type StayDetailsData } from './details/stay-details';
 export { StayCard, type StayCardVariant, type StayCardProps } from './components/stay-card';
 export { PriceBreakdown } from './components/price-breakdown';
 export { CancellationTerms, describeLocation, RatingSummary } from './components/stay-facts';

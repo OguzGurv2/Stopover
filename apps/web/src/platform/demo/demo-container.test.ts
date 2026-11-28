@@ -15,10 +15,9 @@ import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixedClock } from '../clock';
 import { createPlatform, wrapContainer, type ServiceCall } from '../container';
-import { createDemoContainer, createMemoryStore } from './index';
+import { createDemoContainer } from './index';
 import { noLatency } from './latency';
-import { loadEngine } from './load';
-import { openDemoStore, openIndexedDbStore, type DemoStore } from './store';
+import { createMemoryStore, openDemoStore, openIndexedDbStore, type DemoStore } from './store';
 
 const TODAY = '2027-01-11';
 const clock = fixedClock('2027-01-11T09:30:00.000Z', TODAY);
@@ -118,10 +117,10 @@ describe('demo marketplace', () => {
     const flaky = () => {
       attempts++;
       return attempts === 1
-        ? Promise.reject(new ServiceError('UNAVAILABLE', 'offline'))
-        : loadEngine();
+        ? Promise.reject(new TypeError('Failed to fetch dynamically imported module'))
+        : import('./implementation');
     };
-    const services = demo(createMemoryStore(), { loadEngine: flaky });
+    const services = demo(createMemoryStore(), { loadImplementation: flaky });
     const error = await rejectionOf(services.marketplace.searchStays(DEFAULT_SEARCH_QUERY));
     expect(error.code).toBe('UNAVAILABLE');
     expect(error.retryable).toBe(true);

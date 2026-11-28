@@ -9,7 +9,8 @@ import {
 import { SEED, smallCatalog, TODAY } from '../test/small-catalog.js';
 import type { ReservedStay } from './context.js';
 import { deriveNightlyInventory } from './inventory.js';
-import { normalizeText, searchStays, type SearchContext } from './search.js';
+import { searchStays, type SearchContext } from './search.js';
+import { normalizeText } from './text.js';
 
 const ctx: SearchContext = { seed: SEED, today: TODAY };
 const dates = { checkIn: '2027-03-10', checkOut: '2027-03-12' };

@@ -1,6 +1,7 @@
 import { catalog } from '@stopover/fixtures';
 import type { Metadata } from 'next';
-import { TripsPage, type TripStay } from '@/features/reservations';
+import type { TripStay } from '@/features/reservations';
+import { TripsPage } from '@/features/reservations/trips/trips-page';
 
 export const metadata: Metadata = { title: 'Your trips', robots: { index: false } };
 

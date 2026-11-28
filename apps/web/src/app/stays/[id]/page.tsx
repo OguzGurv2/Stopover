@@ -1,7 +1,7 @@
 import { getAccommodationDetail } from '@stopover/domain';
 import { catalog } from '@stopover/fixtures';
 import type { Metadata } from 'next';
-import { StayDetails } from '@/features/marketplace';
+import { StayDetails } from '@/features/marketplace/details/stay-details';
 
 export const dynamicParams = false;
 

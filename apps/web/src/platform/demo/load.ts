@@ -1,7 +1,4 @@
 import { ServiceError, type Review } from '@stopover/contracts';
-import type * as Engine from './engine';
-
-export type DemoEngine = typeof Engine;
 
 /**
  * Memoises an async loader but forgets a failure, so "Try again" after a dropped connection
@@ -25,13 +22,6 @@ function unavailable(what: string, cause: unknown): ServiceError {
     { cause },
   );
 }
-
-/** The business logic and search catalog: one lazy chunk, fetched on the first service call. */
-export const loadEngine = memoRetry<DemoEngine>(() =>
-  import('./engine').catch((error: unknown) => {
-    throw unavailable('the stay catalog', error);
-  }),
-);
 
 /** Reviews: a separate lazy chunk, only fetched by `getStay`. */
 export const loadReviews = memoRetry<Review[]>(() =>
