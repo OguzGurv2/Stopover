@@ -60,7 +60,7 @@ describe('StayCard', () => {
     render(<StayCard item={withOffer} href="/" guests={2} variant="total-first" />);
     expect(screen.getByText('Total for 2 nights')).toBeInTheDocument();
     expect(screen.getByText('€335.50')).toBeInTheDocument();
-    expect(screen.getByText(/€290 room, €15 cleaning, €30.50 taxes/)).toBeInTheDocument();
+    expect(screen.getByText(/€290.00 room, €15.00 cleaning, €30.50 taxes/)).toBeInTheDocument();
     expect(screen.getByText(/Full refund up to and including that day/)).toBeInTheDocument();
   });
 

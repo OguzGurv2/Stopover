@@ -26,9 +26,9 @@ describe('money helpers', () => {
   });
 
   it('formats euros at the edge', () => {
-    expect(formatMoney(12_000)).toBe('€120');
+    expect(formatMoney(12_000)).toBe('€120.00');
     expect(formatMoney(12_050)).toBe('€120.50');
-    expect(formatMoney(12_000, { trimZeroCents: false })).toBe('€120.00');
+    expect(formatMoney(5)).toBe('€0.05');
     expect(formatMoney(123_456_789)).toBe('€1,234,567.89');
   });
 });

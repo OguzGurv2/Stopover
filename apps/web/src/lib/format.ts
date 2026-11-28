@@ -78,7 +78,7 @@ export function formatNights(checkIn: IsoDate, checkOut: IsoDate): string {
   return plural(nightsBetween(checkIn, checkOut), 'night');
 }
 
-/** "€412" or "€412.50". Money is always integer cents until here. */
+/** "€412.00" or "€412.50": always two decimals. Money is integer cents until here. */
 export function money(cents: number): string {
   return formatMoney(cents);
 }

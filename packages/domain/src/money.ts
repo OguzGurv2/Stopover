@@ -38,19 +38,19 @@ export function applyBasisPoints(amountCents: number, bps: number): number {
 
 export interface FormatMoneyOptions {
   locale?: string;
-  /** Show "€120" instead of "€120.00" when there are no cents. Default true. */
-  trimZeroCents?: boolean;
 }
 
-/** Formatting belongs at the UI edge; this is the one shared implementation. */
+/**
+ * Formatting belongs at the UI edge; this is the one shared implementation. Always two
+ * decimals ("€318.00", never "€318"), so totals line up and read the same everywhere.
+ */
 export function formatMoney(cents: number, options: FormatMoneyOptions = {}): string {
   assertCents(cents);
-  const { locale = 'en-IE', trimZeroCents = true } = options;
-  const fractionDigits = trimZeroCents && cents % 100 === 0 ? 0 : 2;
+  const { locale = 'en-IE' } = options;
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: CURRENCY,
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(cents / 100);
 }

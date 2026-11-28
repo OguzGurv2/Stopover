@@ -119,7 +119,7 @@ describe('BookingFlow', () => {
       }),
     );
     const total = await screen.findByRole('button', { name: /Confirm reservation, €/ });
-    expect(total).toHaveTextContent('€212');
+    expect(total).toHaveTextContent('€212.00');
     const table = screen.getByRole('table', { name: 'Price for your stay' });
     expect(within(table).getByText('Cleaning fee')).toBeInTheDocument();
     expect(screen.getByText('No name, email or card needed')).toBeInTheDocument();

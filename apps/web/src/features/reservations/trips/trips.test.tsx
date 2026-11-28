@@ -84,10 +84,10 @@ describe('TripsPage', () => {
       await screen.findByRole('button', { name: 'Cancel reservation at Hotel Vale' }),
     );
     const dialog = screen.getByRole('dialog', { name: 'Cancel your stay at Hotel Vale?' });
-    expect(dialog).toHaveAccessibleDescription(/full refund of €270/);
+    expect(dialog).toHaveAccessibleDescription(/full refund of €270.00/);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel reservation' }));
     expect(cancelReservation).toHaveBeenCalledOnce();
-    expect(await screen.findByText(/is cancelled\. €270 refunded/)).toBeInTheDocument();
+    expect(await screen.findByText(/is cancelled\. €270.00 refunded/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Cancelled (1)' })).toBeInTheDocument();
     expect(screen.getByText(/memory|not allow the demo to store data/)).toBeInTheDocument();
   });
