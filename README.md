@@ -12,7 +12,7 @@ walkthroughs, benchmarks, limitations) arrives with Phase 6.
 | Phase | Scope                                                   | Status      |
 | ----- | ------------------------------------------------------- | ----------- |
 | 1     | Repository setup, architecture plan, shared contracts   | Done        |
-| 2     | Static marketplace demo with synthetic data             | Not started |
+| 2     | Static marketplace demo with synthetic data             | Done        |
 | 3     | Experimentation module and dashboard                    | Not started |
 | 4     | Reliability instrumentation and failure simulation      | Not started |
 | 5     | Local NestJS backend, PostgreSQL and Redis              | Not started |
@@ -27,7 +27,11 @@ Requires Node 22 and pnpm 10.
 pnpm install --frozen-lockfile
 pnpm lint && pnpm typecheck && pnpm test
 pnpm build            # packages, API and the static site in apps/web/out
+pnpm test:e2e         # Playwright against apps/web/out (PW_CHANNEL=chrome for installed Chrome)
 ```
+
+Room photos are Unsplash stock images ([credits](docs/credits.md)); design notes are in
+[docs/design.md](docs/design.md).
 
 See [docs/implementation-plan.md](docs/implementation-plan.md),
 [docs/architecture.md](docs/architecture.md) and [docs/adr](docs/adr).

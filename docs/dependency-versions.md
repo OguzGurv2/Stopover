@@ -43,12 +43,24 @@ pinned by `pnpm-lock.yaml`; CI installs with `--frozen-lockfile`.
 | reflect-metadata, rxjs                          | ^0.2.2, ^7.8.2    | NestJS peers.                                                                                                           |
 | @types/express                                  | ^5.0.6            | Express 5 types.                                                                                                        |
 
+## Added in Phase 2
+
+| Package                                 | Version             | Reasoning                                                                                                                                                           |
+| --------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| idb                                     | ^8.0.4              | Promise wrapper over IndexedDB (about 1 KB gzip); keeps the store code readable without hiding transactions.                                                        |
+| @testing-library/react, dom, user-event | ^16.3, ^10.4, ^14.6 | Component tests through roles and accessible names. React 19 peer.                                                                                                  |
+| @testing-library/jest-dom               | ^8.0.0              | DOM matchers; v8 declares a Vitest 5 peer.                                                                                                                          |
+| happy-dom                               | ^21.0.4             | Test DOM. Chosen over jsdom 31: it implements `<dialog>.showModal()`, which the Dialog relies on, and jsdom 31 requires Node `^22.22.2`, stricter than our engines. |
+| fake-indexeddb                          | ^6.2.8              | Runs the real IndexedDB store code in unit tests.                                                                                                                   |
+| @playwright/test                        | ^1.65.1             | E2E against the static export (was planned in Phase 1).                                                                                                             |
+| @axe-core/playwright                    | ^4.14.1             | Accessibility checks in the E2E suite.                                                                                                                              |
+| Fonts (files, not packages)             | —                   | Atkinson Hyperlegible Next and Barlow Condensed woff2 files committed with their OFL licences, loaded with `next/font/local`.                                       |
+
 ## Chosen for later phases (not installed yet)
 
 | Package                | Version | Reasoning                                                                                                                                                                               |
 | ---------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | prisma, @prisma/client | 7.10.1  | `prisma`'s `latest` dist-tag points at `8.0.0-rc.36`; 7.10.1 is the newest stable for both packages. Peer `typescript >=5.4`, engine `node ^22.12`. Pin both to the same exact version. |
-| @playwright/test       | ^1.65.1 | Latest stable; Next 16 declares an optional peer `^1.51.1`. Engine `node >=20`.                                                                                                         |
 | Redis client           | Phase 5 | Backend engineer chooses (`ioredis` or `redis`) and records it here.                                                                                                                    |
 
 ## Deliberately not used

@@ -77,3 +77,12 @@ with its own build, documented as distinct from the modular main app.
 Done: toolchain and versions, package wiring proven from both apps, contracts, domain logic with
 tests, fixtures with a byte-identical regeneration test, this plan, the architecture overview and
 ADR 0001. `packages/experimentation` and `packages/ui` are empty skeletons by design.
+
+## Phase 2 status
+
+Done: design tokens and [design.md](design.md), `packages/ui` primitives with component tests, the
+demo service container (lazy implementation chunk, IndexedDB with memory fallback, emulated
+idempotency, simulated latency, deadlines, cancellation, interceptor seam), marketplace and
+reservations features, stock room photos with facade-drawing fallback, and Playwright suites
+(smoke, keyboard, no-JavaScript, error states, axe) against the static export, including a
+`/stopover` base path build. `PRICE_CHANGED` was added to the contracts (owner decision 4).

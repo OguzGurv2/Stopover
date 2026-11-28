@@ -1,19 +1,25 @@
 # Architecture
 
-Status: initial (Phase 1). Sections marked _planned_ describe the agreed design for later phases.
+Status: Phase 2 (static marketplace demo). Sections marked _planned_ describe the agreed design for
+later phases.
 
 ## Module map
 
 ```
 apps/web                 Next.js App Router, static export. Routes are thin; features own logic.
-  src/features/*         marketplace · reservations · experiments · reliability   (planned)
-  src/platform/          config, service container, adapters, telemetry, storage    (config only)
+  src/app/               routes: /, /stays/[id]/, /stays/[id]/book/, /trips/
+  src/features/marketplace   search, results, stay details, photos and facade drawings
+  src/features/reservations  booking review and confirmation, trips, cancellation
+  src/features/*         experiments · reliability                                   (planned)
+  src/platform/          config, service container + interceptor seam, demo adapter,
+                         IndexedDB store, participant id, event tracking
+  src/lib/               formatting (money, dates) and the route table
 apps/api                 NestJS + Prisma + Redis. Local only, never deployed.       (health only)
 packages/contracts       zod schemas, inferred types, service interfaces, errors, HTTP routes
 packages/domain          pure business logic: dates, money, pricing, derived inventory,
                          availability, search, reservation rules, seeded PRNG
 packages/experimentation assignment, flags, exposure dedupe, funnels, statistics   (planned)
-packages/ui              accessible primitives on the design tokens                  (planned)
+packages/ui              design tokens and accessible primitives
 fixtures                 seeded catalog generator + committed JSON catalog
 ```
 
@@ -57,6 +63,59 @@ NestJS controllers cannot drift. Errors travel as `{ error: { code, message, det
 
 Retries (_planned, platform layer_): at most 2, exponential backoff with jitter, only for reads and
 for `createReservation` with the same idempotency key, only on `TIMEOUT` / `UNAVAILABLE`.
+
+## Demo adapter (Phase 2)
+
+`createPlatform()` picks the adapter from `NEXT_PUBLIC_STOPOVER_MODE` once per page load and routes
+every service method through one interceptor chain (`wrapContainer`). Nothing uses the chain yet;
+Phase 4 adds telemetry and fault injection there without touching features or adapters.
+
+The demo container is a thin facade. Each call goes through a runner that adds a small,
+deterministic **simulated** latency (labelled as such in code), composes the caller's
+`AbortSignal` with a per-operation deadline (`TIMEOUT`), rejects with the caller's `AbortError` on
+cancellation and normalises everything else to `ServiceError`. The work itself lives in
+`platform/demo/implementation.ts`, fetched as one lazy chunk (domain logic + search catalog, about
+15 KB gzip) on the first call. Reviews are a second chunk (about 18 KB gzip) that only `getStay`
+requests. A failed chunk download becomes `UNAVAILABLE` and is retried on the next call.
+
+Reservations, idempotency keys and events are stored in IndexedDB (`idb`), with an in-memory
+fallback when IndexedDB is missing or refuses to open; the Trips page says when data will not
+survive a reload. Idempotency is **emulated**: a known key with the same payload replays the stored
+reservation, with a different payload it is `IDEMPOTENCY_KEY_REUSED`; a preflight check applies
+every business rule, then one read-write transaction re-checks the key and availability and writes
+the reservation and the key together, reporting `RESERVATION_CONFLICT` if the unit went in
+between. IndexedDB serialises overlapping read-write transactions, so this is atomic across tabs
+of one browser profile, and that is all it is: no server, no isolation between users, no
+durability. The guarantees that matter are in the local API.
+
+Static facts (names, descriptions, rooms, amenities) are pre-rendered at build time for all 96
+stays; availability, prices and reviews are fetched in the browser. The home page pre-renders the
+default results (no dates, so nothing can go stale) and a plain GET form, so it works without
+JavaScript.
+
+## Bundles
+
+Measured from `next build` (`.next/diagnostics/route-bundle-stats.json`, gzip level 9):
+
+| Route          | First-load JS (raw) | gzip   |
+| -------------- | ------------------- | ------ |
+| `/`            | 648 KB              | 196 KB |
+| `/stays/[id]/` | 625 KB              | 187 KB |
+| `/_not-found`  | 585 KB              | 175 KB |
+
+About 130 KB gzip of every route is React and the Next.js runtime, and 32 KB is zod (the contracts
+define their types as zod schemas, and the UI uses contract helpers). Route code is 3–13 KB per
+route. Routes import their page component directly rather than through the feature's `index.ts`:
+a barrel that re-exported every page attached all pages' client components to every route.
+
+## Third-party request: room photos
+
+Room photos are Unsplash stock images requested from `images.unsplash.com` at runtime (hotlinked
+under the Unsplash License, credited in [credits.md](credits.md)). This is the demo's only request
+to another host. The demo stays backend-free: if the CDN is unreachable each photo falls back to
+the stay's facade drawing, which is part of the page, so nothing breaks offline. Automated tests
+never depend on the CDN: Playwright blocks it by default, and swaps in labelled, locally generated
+stand-ins when a test needs to check framing.
 
 ## Data flow: search
 
