@@ -99,13 +99,13 @@ Measured from `next build` (`.next/diagnostics/route-bundle-stats.json`, gzip le
 
 | Route          | First-load JS (raw) | gzip   |
 | -------------- | ------------------- | ------ |
-| `/`            | 648 KB              | 196 KB |
-| `/stays/[id]/` | 625 KB              | 187 KB |
+| `/`            | 680 KB              | 205 KB |
+| `/stays/[id]/` | 674 KB              | 203 KB |
 | `/_not-found`  | 585 KB              | 175 KB |
 
 About 130 KB gzip of every route is React and the Next.js runtime, and 32 KB is zod (the contracts
-define their types as zod schemas, and the UI uses contract helpers). Route code is 3–13 KB per
-route. Routes import their page component directly rather than through the feature's `index.ts`:
+define their types as zod schemas, and the UI uses contract helpers). The rest is route code,
+including `next/image` and the photo list on pages that show photos. Routes import their page component directly rather than through the feature's `index.ts`:
 a barrel that re-exported every page attached all pages' client components to every route.
 
 ## Third-party request: room photos
