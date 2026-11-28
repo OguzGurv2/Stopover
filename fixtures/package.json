@@ -10,6 +10,16 @@
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
     },
+    "./search-catalog": {
+      "@stopover/source": "./src/search-catalog.ts",
+      "types": "./dist/src/search-catalog.d.ts",
+      "default": "./dist/src/search-catalog.js"
+    },
+    "./reviews": {
+      "@stopover/source": "./src/reviews.ts",
+      "types": "./dist/src/reviews.d.ts",
+      "default": "./dist/src/reviews.js"
+    },
     "./data/*.json": "./data/*.json"
   },
   "files": [

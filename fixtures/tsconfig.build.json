@@ -8,5 +8,5 @@
     "types": [],
     "customConditions": []
   },
-  "include": ["src/index.ts"]
+  "include": ["src/index.ts", "src/search-catalog.ts", "src/reviews.ts"]
 }

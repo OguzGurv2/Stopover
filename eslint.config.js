@@ -28,11 +28,21 @@ export default defineConfig([
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
       ],
-      // Cross-package imports go through each package's public entry point only.
+      // Cross-package imports go through each package's public entry points only. The fixtures
+      // package declares two extra entry points so browsers can lazy-load reviews separately.
       'no-restricted-imports': [
         'error',
         {
-          patterns: [{ group: ['@stopover/*/*'], message: 'Import from the package entry point.' }],
+          patterns: [
+            {
+              group: [
+                '@stopover/*/*',
+                '!@stopover/fixtures/search-catalog',
+                '!@stopover/fixtures/reviews',
+              ],
+              message: 'Import from the package entry point.',
+            },
+          ],
         },
       ],
     },
