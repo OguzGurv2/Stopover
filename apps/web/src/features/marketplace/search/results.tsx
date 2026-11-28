@@ -1,0 +1,297 @@
+'use client';
+
+import type { SearchQuery, SearchResultItem, ServiceError } from '@stopover/contracts';
+import { normalizeText } from '@stopover/domain';
+import { Button, cx, IconCalendar, InlineMessage, SelectField, Skeleton } from '@stopover/ui';
+import { useRef, type ReactNode } from 'react';
+import { formatNights, formatStayDates, plural } from '@/lib/format';
+import { routes } from '@/lib/routes';
+import { StayCard, type StayCardVariant } from '../components/stay-card';
+import { sortOptions } from './filters';
+import type { DestinationOption } from './search-form';
+import type { HistoryMode } from './use-search-query';
+
+export interface ResultsProps {
+  query: SearchQuery;
+  destinations: readonly DestinationOption[];
+  status: 'loading' | 'ready' | 'error';
+  items: readonly SearchResultItem[];
+  total: number;
+  hasMore: boolean;
+  /** Items belong to a previous query while a new one loads. */
+  stale?: boolean;
+  error?: ServiceError | null;
+  loadingMore?: boolean;
+  moreError?: ServiceError | null;
+  variant?: StayCardVariant;
+  onApply?: (next: SearchQuery, mode?: HistoryMode) => void;
+  onRetry?: () => void;
+  /** Resolves to the number of items appended. */
+  onLoadMore?: () => Promise<number>;
+  onOpenResult?: (accommodationId: string, position: number) => void;
+  onChooseDates?: () => void;
+  filtersToggle?: ReactNode;
+}
+
+export function resultsHeading(
+  total: number,
+  query: SearchQuery,
+  destinations: readonly DestinationOption[],
+): string {
+  const stays = plural(total, 'stay');
+  const text = query.destination.trim();
+  if (text === '') return `${stays} in ${plural(destinations.length, 'city', 'cities')}`;
+  const city = destinations.find((d) => normalizeText(d.name) === normalizeText(text));
+  return city ? `${stays} in ${city.name}` : `${stays} matching “${text}”`;
+}
+
+export function searchSummary(query: SearchQuery): string {
+  const guests = plural(query.guests, 'guest');
+  if (query.checkIn && query.checkOut) {
+    return `${formatStayDates(query.checkIn, query.checkOut)}, ${formatNights(query.checkIn, query.checkOut)}, ${guests}`;
+  }
+  return `Any dates, ${guests}`;
+}
+
+function ResultSkeleton() {
+  return (
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 rounded-panel border border-rule bg-paper p-3 sm:grid-cols-[11rem_minmax(0,1fr)_11.5rem] sm:gap-5">
+      <Skeleton className="aspect-square sm:aspect-[4/3]" />
+      <div className="space-y-2 pt-1">
+        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-6 w-1/3" />
+      </div>
+      <div className="col-span-2 space-y-2 sm:col-span-1">
+        <Skeleton className="h-8 w-24 sm:ml-auto" />
+        <Skeleton className="h-4 w-28 sm:ml-auto" />
+      </div>
+    </div>
+  );
+}
+
+export function Results({
+  query,
+  destinations,
+  status,
+  items,
+  total,
+  hasMore,
+  stale = false,
+  error,
+  loadingMore = false,
+  moreError,
+  variant = 'standard',
+  onApply,
+  onRetry,
+  onLoadMore,
+  onOpenResult,
+  onChooseDates,
+  filtersToggle,
+}: ResultsProps) {
+  const headings = useRef<(HTMLHeadingElement | null)[]>([]);
+  const hasDates = query.checkIn !== undefined && query.checkOut !== undefined;
+  const firstLoad = status === 'loading' && (items.length === 0 || stale);
+  const refreshing = status === 'loading' && !firstLoad;
+  const showList = status !== 'error' && !(status === 'loading' && items.length === 0);
+
+  const loadMore = async () => {
+    if (!onLoadMore) return;
+    const before = items.length;
+    const added = await onLoadMore();
+    if (added > 0) {
+      // Keyboard and screen reader users continue from the first new result.
+      requestAnimationFrame(() => headings.current[before]?.focus());
+    }
+  };
+
+  const stayHref = (id: string) =>
+    routes.stay(id, { checkIn: query.checkIn, checkOut: query.checkOut, guests: query.guests });
+
+  return (
+    <section aria-labelledby="results-heading" className="min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule pb-4">
+        <div className="min-w-0">
+          <h2 id="results-heading" className="display-tight text-3xl text-ink">
+            {status === 'ready' || refreshing
+              ? resultsHeading(total, query, destinations)
+              : 'Stays'}
+          </h2>
+          <p className="mt-1 text-sm text-slate">{searchSummary(query)}</p>
+        </div>
+        <div className="flex w-full items-end gap-3 sm:w-auto">
+          {filtersToggle}
+          <SelectField
+            label="Sort by"
+            fieldClassName="min-w-0 flex-1 sm:w-56 sm:flex-none"
+            value={query.sort}
+            options={sortOptions(hasDates)}
+            disabled={!onApply}
+            onChange={(event) =>
+              onApply?.({ ...query, sort: event.target.value as SearchQuery['sort'] })
+            }
+          />
+        </div>
+      </div>
+
+      <p role="status" className="sr-only">
+        {status === 'ready'
+          ? `${resultsHeading(total, query, destinations)}. Showing ${items.length}.`
+          : status === 'error'
+            ? 'Search failed.'
+            : ''}
+      </p>
+
+      {!hasDates && status !== 'error' ? (
+        <InlineMessage
+          className="mt-4"
+          tone="info"
+          title="Add dates to see prices"
+          action={
+            onChooseDates ? (
+              <Button variant="secondary" size="sm" onClick={onChooseDates}>
+                <IconCalendar size={16} />
+                Choose dates
+              </Button>
+            ) : null
+          }
+        >
+          Every price is the total for your stay, with taxes and fees included. Price filters and
+          price sorting switch on once dates are set.
+        </InlineMessage>
+      ) : null}
+
+      {status === 'error' && error ? (
+        <InlineMessage
+          className="mt-4"
+          tone="critical"
+          title="Stays could not be loaded"
+          live="assertive"
+          action={
+            onRetry ? (
+              <Button variant="secondary" size="sm" onClick={onRetry}>
+                Try again
+              </Button>
+            ) : null
+          }
+        >
+          {error.message}
+        </InlineMessage>
+      ) : null}
+
+      {firstLoad ? (
+        <div className="mt-4 space-y-3" aria-hidden="true">
+          <ResultSkeleton />
+          <ResultSkeleton />
+          <ResultSkeleton />
+        </div>
+      ) : null}
+
+      {showList && !firstLoad ? (
+        status === 'ready' && items.length === 0 ? (
+          <EmptyResults query={query} onApply={onApply} />
+        ) : (
+          <ol
+            aria-busy={refreshing}
+            aria-label="Search results"
+            className={cx('mt-4 space-y-3 transition-opacity', refreshing && 'opacity-60')}
+          >
+            {items.map((item, index) => (
+              <li key={item.accommodation.id}>
+                <StayCard
+                  item={item}
+                  href={stayHref(item.accommodation.id)}
+                  guests={query.guests}
+                  preferAmenities={query.amenities}
+                  variant={variant}
+                  onOpen={() => onOpenResult?.(item.accommodation.id, index + 1)}
+                  headingRef={(el) => {
+                    headings.current[index] = el;
+                  }}
+                />
+              </li>
+            ))}
+          </ol>
+        )
+      ) : null}
+
+      {status === 'ready' && items.length > 0 ? (
+        <div className="mt-6 flex flex-col items-center gap-3 text-center">
+          <p className="text-sm text-slate">
+            Showing {items.length} of {plural(total, 'stay')}
+          </p>
+          {moreError ? (
+            <InlineMessage
+              tone="critical"
+              title="More stays could not be loaded"
+              live="assertive"
+              className="text-left"
+            >
+              {moreError.message}
+            </InlineMessage>
+          ) : null}
+          {hasMore && onLoadMore ? (
+            <Button variant="secondary" pending={loadingMore} onClick={() => void loadMore()}>
+              {loadingMore
+                ? 'Loading more stays…'
+                : `Show ${Math.min(12, total - items.length)} more`}
+            </Button>
+          ) : hasMore ? null : (
+            <p className="text-sm text-slate">That is every stay for this search.</p>
+          )}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function EmptyResults({
+  query,
+  onApply,
+}: {
+  query: SearchQuery;
+  onApply?: (next: SearchQuery, mode?: HistoryMode) => void;
+}) {
+  const filtered =
+    query.minRating !== undefined ||
+    query.minTotalCents !== undefined ||
+    query.maxTotalCents !== undefined ||
+    query.amenities.length > 0;
+  const clearFilters = () => {
+    const next: SearchQuery = { ...query, amenities: [] };
+    delete next.minRating;
+    delete next.minTotalCents;
+    delete next.maxTotalCents;
+    onApply?.(next);
+  };
+  return (
+    <div className="mt-4 rounded-panel border border-dashed border-control bg-paper px-5 py-8">
+      <h3 className="display-tight text-2xl text-ink">No stays match this search</h3>
+      <p className="mt-2 max-w-prose text-slate">
+        {filtered
+          ? 'Some stays are hidden by your filters. Remove a filter or two to see them.'
+          : query.checkIn
+            ? 'Nothing is free for every night of these dates. Try other dates or fewer guests.'
+            : 'Try a city name such as Lisbon or Vienna, or clear the destination.'}
+      </p>
+      {onApply ? (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {filtered ? (
+            <Button variant="secondary" size="sm" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          ) : null}
+          {query.destination !== '' ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => onApply({ ...query, destination: '' })}
+            >
+              Search all cities
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
