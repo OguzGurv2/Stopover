@@ -15,7 +15,15 @@ export default defineConfig({
       { extends: true, test: { name: 'contracts', root: 'packages/contracts' } },
       { extends: true, test: { name: 'domain', root: 'packages/domain' } },
       { extends: true, test: { name: 'experimentation', root: 'packages/experimentation' } },
-      { extends: true, test: { name: 'ui', root: 'packages/ui' } },
+      {
+        extends: true,
+        test: {
+          name: 'ui',
+          root: 'packages/ui',
+          environment: 'happy-dom',
+          setupFiles: ['./test/setup.ts'],
+        },
+      },
       { extends: true, test: { name: 'fixtures', root: 'fixtures' } },
       { extends: true, test: { name: 'api', root: 'apps/api' } },
       { extends: true, test: { name: 'web', root: 'apps/web' } },

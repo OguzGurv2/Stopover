@@ -1,0 +1,127 @@
+/*
+ * Stopover design tokens. The only place colours, type, radii and shadows are defined; every
+ * component and page uses these through Tailwind utilities (bg-canal, text-slate, rounded-control,
+ * font-display, ...). Rationale: docs/design.md.
+ *
+ * Fonts are provided by the app as CSS variables (--font-text-face, --font-display-face) so this
+ * package stays framework-free.
+ */
+@theme {
+  /* Reset Tailwind's default palette, fonts, radii and shadows so only these tokens exist. */
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  /* Neutrals: a cool grey with a slight green cast, like weathered enamel signs. */
+  --color-ink: #15262b;
+  --color-slate: #4b5d62;
+  --color-platform: #edf1f0;
+  --color-paper: #ffffff;
+  --color-rule: #cbd5d3;
+  /* Input and control outlines; 3.3:1 or better against paper and platform (WCAG 1.4.11). */
+  --color-control: #74878b;
+  --color-mist: #f6f8f7;
+
+  /* The one brand colour: actions, links, focus and selection. */
+  --color-canal: #0b5f6e;
+  --color-canal-strong: #08495a;
+  --color-canal-tint: #e1eef0;
+
+  /* Status colours, used only to carry meaning and always paired with text or an icon. */
+  --color-positive: #1b6b3e;
+  --color-positive-tint: #e5f1e9;
+  --color-caution: #7d4f00;
+  --color-caution-tint: #fbf0d6;
+  --color-critical: #a12a1f;
+  --color-critical-tint: #fae8e5;
+
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Type: a legibility-first text face and a condensed signage face for names and totals. */
+  --font-sans: var(--font-text-face), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), 'Arial Narrow', ui-sans-serif, sans-serif;
+
+  /* Scale: 12 · 14 · 16 · 18 · 21 · 24 · 30 · 40 · 48 (a classical progression). */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.3125rem;
+  --text-xl--line-height: 1.625rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.875rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.125rem;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 2.625rem;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 3.125rem;
+
+  /* Radii follow hierarchy: small plates, medium controls, larger panels. */
+  --radius-plate: 3px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-full: 9999px;
+
+  /* Only floating layers (dialogs, popovers) get a shadow; everything else sits flat. */
+  --shadow-float: 0 1px 2px rgb(21 38 43 / 0.08), 0 12px 32px -8px rgb(21 38 43 / 0.28);
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-platform);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-canal-tint);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-canal);
+    outline-offset: 2px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility display-tight {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
