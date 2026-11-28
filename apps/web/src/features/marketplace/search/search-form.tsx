@@ -15,7 +15,7 @@ import {
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { formatNights, plural } from '@/lib/format';
 import { withBasePath } from '@/lib/routes';
-import type { HistoryMode } from './use-search-query';
+import { useLocalCopy, type HistoryMode } from './use-search-query';
 
 export interface DestinationOption {
   id: string;
@@ -74,6 +74,7 @@ export function SearchForm({ query, destinations, today, onApply }: SearchFormPr
   });
   const [showDateErrors, setShowDateErrors] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [guests, setGuests] = useLocalCopy(query.guests, String(query.guests));
   const typing = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Follow the URL when it changes from outside (back/forward, "Search all cities"), adjusting
@@ -179,12 +180,13 @@ export function SearchForm({ query, destinations, today, onApply }: SearchFormPr
       <StepperField
         label="Guests"
         name={SEARCH_PARAM.guests}
-        value={query.guests}
+        value={guests}
         min={1}
         max={MAX_GUESTS}
-        onValueChange={(guests) =>
-          onApply?.({ ...query, destination: destination.trim(), guests }, 'push')
-        }
+        onValueChange={(next) => {
+          setGuests(next);
+          onApply?.({ ...query, destination: destination.trim(), guests: next }, 'push');
+        }}
         decrementLabel="Remove a guest"
         incrementLabel="Add a guest"
         describeValue={(n) => plural(n, 'guest')}

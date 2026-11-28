@@ -7,7 +7,7 @@ import {
   type SearchQuery,
 } from '@stopover/contracts';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { BASE_PATH } from '@/lib/routes';
 
 export type HistoryMode = 'push' | 'replace';
@@ -57,4 +57,16 @@ export function countFilters(query: SearchQuery): number {
     (query.minRating === undefined ? 0 : 1) +
     query.amenities.length
   );
+}
+
+/**
+ * A local copy of a URL-backed value, so a control reflects the guest's choice immediately
+ * instead of waiting for the URL update to come back through the router. When the URL value
+ * changes (including back/forward), the copy follows it.
+ */
+export function useLocalCopy<T>(source: T, sourceKey: string): [T, (value: T) => void] {
+  const [copy, setCopy] = useState({ key: sourceKey, value: source });
+  if (copy.key !== sourceKey) setCopy({ key: sourceKey, value: source });
+  const value = copy.key === sourceKey ? copy.value : source;
+  return [value, (next: T) => setCopy({ key: sourceKey, value: next })];
 }

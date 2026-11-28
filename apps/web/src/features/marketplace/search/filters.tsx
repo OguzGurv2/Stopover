@@ -4,7 +4,7 @@ import { AMENITIES, type AmenityCode, type SearchQuery } from '@stopover/contrac
 import { Button, CheckboxGroup, RadioGroup, RangeField } from '@stopover/ui';
 import { useState } from 'react';
 import { AMENITY_ICONS } from '../components/stay-facts';
-import type { HistoryMode } from './use-search-query';
+import { useLocalCopy, type HistoryMode } from './use-search-query';
 
 const RATING_OPTIONS = [
   { value: 'any', label: 'Any score' },
@@ -55,6 +55,12 @@ export function Filters({ query, onApply, id }: FiltersProps) {
     setSeenPrice(urlPrice);
     setPrice({ min: euros(query.minTotalCents), max: euros(query.maxTotalCents) });
   }
+
+  const urlRating =
+    query.minRating === undefined ? 'any' : (String(query.minRating) as RatingValue);
+  const [rating, setRating] = useLocalCopy<RatingValue>(urlRating, urlRating);
+  const urlAmenities = query.amenities.join(',');
+  const [amenities, setAmenities] = useLocalCopy<AmenityCode[]>(query.amenities, urlAmenities);
 
   const priceError = priceRangeError(price.min, price.max);
   const commitPrice = () => {
@@ -114,9 +120,10 @@ export function Filters({ query, onApply, id }: FiltersProps) {
         legend="Review score"
         name="rating"
         options={RATING_OPTIONS}
-        value={query.minRating === undefined ? 'any' : (String(query.minRating) as RatingValue)}
+        value={rating}
         disabled={!onApply}
         onChange={(value) => {
+          setRating(value);
           const next: SearchQuery = { ...query };
           if (value === 'any') delete next.minRating;
           else next.minRating = Number(value);
@@ -129,9 +136,12 @@ export function Filters({ query, onApply, id }: FiltersProps) {
           legend="Amenities"
           name="amenities"
           options={allAmenities ? AMENITY_OPTIONS : AMENITY_OPTIONS.slice(0, AMENITIES_SHOWN)}
-          value={query.amenities}
+          value={amenities}
           disabled={!onApply}
-          onChange={(amenities) => onApply?.({ ...query, amenities })}
+          onChange={(next) => {
+            setAmenities(next);
+            onApply?.({ ...query, amenities: next });
+          }}
         />
         {onApply ? (
           <Button

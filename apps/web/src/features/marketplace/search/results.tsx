@@ -9,7 +9,7 @@ import { routes } from '@/lib/routes';
 import { StayCard, type StayCardVariant } from '../components/stay-card';
 import { sortOptions } from './filters';
 import type { DestinationOption } from './search-form';
-import type { HistoryMode } from './use-search-query';
+import { useLocalCopy, type HistoryMode } from './use-search-query';
 
 export interface ResultsProps {
   query: SearchQuery;
@@ -90,6 +90,7 @@ export function Results({
   filtersToggle,
 }: ResultsProps) {
   const headings = useRef<(HTMLHeadingElement | null)[]>([]);
+  const [sort, setSort] = useLocalCopy(query.sort, query.sort);
   const hasDates = query.checkIn !== undefined && query.checkOut !== undefined;
   const firstLoad = status === 'loading' && (items.length === 0 || stale);
   const refreshing = status === 'loading' && !firstLoad;
@@ -124,12 +125,14 @@ export function Results({
           <SelectField
             label="Sort by"
             fieldClassName="min-w-0 flex-1 sm:w-56 sm:flex-none"
-            value={query.sort}
+            value={sort}
             options={sortOptions(hasDates)}
             disabled={!onApply}
-            onChange={(event) =>
-              onApply?.({ ...query, sort: event.target.value as SearchQuery['sort'] })
-            }
+            onChange={(event) => {
+              const next = event.target.value as SearchQuery['sort'];
+              setSort(next);
+              onApply?.({ ...query, sort: next });
+            }}
           />
         </div>
       </div>
