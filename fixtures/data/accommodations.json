@@ -1,0 +1,2409 @@
+[
+  {
+    "id": "ams-001",
+    "destinationId": "amsterdam",
+    "name": "Ochre Flats",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Noord",
+    "description": "Self-catering apartments in Noord, 12 minutes' walk from the nearest bus stop. Offers a fully equipped kitchen, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "washing-machine",
+      "balcony",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 14
+    },
+    "cleaningFeeCents": 8000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 9,
+    "reviewCount": 5
+  },
+  {
+    "id": "ams-002",
+    "destinationId": "amsterdam",
+    "name": "Hotel Vale",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Oost",
+    "description": "Hotel in Oost, 9 minutes' walk from the nearest bus stop. Offers step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "gym",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.3,
+    "reviewCount": 10
+  },
+  {
+    "id": "ams-003",
+    "destinationId": "amsterdam",
+    "name": "Hotel Lichen",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Oud-West",
+    "description": "Hotel in Oud-West, 10 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge.",
+    "amenities": [
+      "wifi",
+      "breakfast",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 3
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.7,
+    "reviewCount": 7
+  },
+  {
+    "id": "ams-004",
+    "destinationId": "amsterdam",
+    "name": "Finch Hotel",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Noord",
+    "description": "Hotel in Noord, 6 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "parking",
+      "ev-charging",
+      "gym",
+      "family-rooms",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 3
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.2,
+    "reviewCount": 15
+  },
+  {
+    "id": "ams-005",
+    "destinationId": "amsterdam",
+    "name": "Marram House",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Oost",
+    "description": "Family-run guesthouse in Oost, 5 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge.",
+    "amenities": [
+      "wifi",
+      "breakfast",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.2,
+    "reviewCount": 20
+  },
+  {
+    "id": "ams-006",
+    "destinationId": "amsterdam",
+    "name": "Yarrow Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Oud-West",
+    "description": "Self-catering apartments in Oud-West, 8 minutes' walk from the nearest bus stop. Offers a fully equipped kitchen, a desk suitable for laptop work, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "balcony",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 4500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.7,
+    "reviewCount": 3
+  },
+  {
+    "id": "ams-007",
+    "destinationId": "amsterdam",
+    "name": "Dune Bunkhouse",
+    "propertyType": "hostel",
+    "starRating": null,
+    "neighbourhood": "Jordaan",
+    "description": "Hostel in Jordaan, 5 minutes' walk from the nearest tram stop. Offers step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "family-rooms",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.7,
+    "reviewCount": 3
+  },
+  {
+    "id": "ams-008",
+    "destinationId": "amsterdam",
+    "name": "Magpie Hotel",
+    "propertyType": "hotel",
+    "starRating": 5,
+    "neighbourhood": "Oost",
+    "description": "Hotel in Oost, 8 minutes' walk from the nearest metro station. Offers breakfast for an extra charge, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "breakfast",
+      "workspace",
+      "spa"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 3
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.7,
+    "reviewCount": 11
+  },
+  {
+    "id": "ams-009",
+    "destinationId": "amsterdam",
+    "name": "Zephyr Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Centrum",
+    "description": "Self-catering apartments in Centrum, 8 minutes' walk from the nearest metro station. Offers a fully equipped kitchen, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "washing-machine",
+      "balcony",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 14
+    },
+    "cleaningFeeCents": 6500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8,
+    "reviewCount": 4
+  },
+  {
+    "id": "ams-010",
+    "destinationId": "amsterdam",
+    "name": "The Meadow",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Noord",
+    "description": "Hotel in Noord, 9 minutes' walk from the nearest metro station. Offers breakfast for an extra charge, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "washing-machine",
+      "pet-friendly",
+      "wheelchair-accessible",
+      "airport-shuttle"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 9.1,
+    "reviewCount": 20
+  },
+  {
+    "id": "ams-011",
+    "destinationId": "amsterdam",
+    "name": "Iris Flats",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Noord",
+    "description": "Self-catering apartments in Noord, 7 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "washing-machine",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 5500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.5,
+    "reviewCount": 2
+  },
+  {
+    "id": "ams-012",
+    "destinationId": "amsterdam",
+    "name": "Thistle House",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Oost",
+    "description": "Family-run guesthouse in Oost, 6 minutes' walk from the nearest metro station. Offers balconies in some units, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "balcony",
+      "family-rooms",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 2000,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.6,
+    "reviewCount": 12
+  },
+  {
+    "id": "ath-001",
+    "destinationId": "athens",
+    "name": "Mint Hostel",
+    "propertyType": "hostel",
+    "starRating": null,
+    "neighbourhood": "Koukaki",
+    "description": "Hostel in Koukaki, 3 minutes' walk from the nearest metro station. Offers breakfast for an extra charge.",
+    "amenities": [
+      "wifi",
+      "breakfast",
+      "washing-machine",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.7,
+    "reviewCount": 3
+  },
+  {
+    "id": "ath-002",
+    "destinationId": "athens",
+    "name": "Wharf Hotel",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Pangrati",
+    "description": "Hotel in Pangrati, 7 minutes' walk from the nearest metro station. Offers breakfast for an extra charge, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "gym",
+      "pet-friendly",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 3
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 6.8,
+    "reviewCount": 11
+  },
+  {
+    "id": "ath-003",
+    "destinationId": "athens",
+    "name": "Alder Hotel",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Koukaki",
+    "description": "Hotel in Koukaki, 4 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "parking",
+      "gym",
+      "family-rooms",
+      "pet-friendly",
+      "wheelchair-accessible",
+      "airport-shuttle"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 6.5,
+    "reviewCount": 15
+  },
+  {
+    "id": "ath-004",
+    "destinationId": "athens",
+    "name": "Lantern Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Psyrri",
+    "description": "Self-catering apartments in Psyrri, 7 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, a desk suitable for laptop work, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "balcony",
+      "family-rooms",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 14
+    },
+    "cleaningFeeCents": 4000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.9,
+    "reviewCount": 15
+  },
+  {
+    "id": "ath-005",
+    "destinationId": "athens",
+    "name": "Ivy Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Koukaki",
+    "description": "Self-catering apartments in Koukaki, 5 minutes' walk from the nearest metro station. Offers a fully equipped kitchen.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "family-rooms",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 3500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.5,
+    "reviewCount": 11
+  },
+  {
+    "id": "ath-006",
+    "destinationId": "athens",
+    "name": "Yew Apartments",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Psyrri",
+    "description": "Self-catering apartments in Psyrri, 9 minutes' walk from the nearest metro station. Offers a fully equipped kitchen, a desk suitable for laptop work, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "balcony",
+      "parking",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 14
+    },
+    "cleaningFeeCents": 3500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.7,
+    "reviewCount": 9
+  },
+  {
+    "id": "ath-007",
+    "destinationId": "athens",
+    "name": "Hotel Verbena",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Exarchia",
+    "description": "Hotel in Exarchia, 3 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge, balconies in some units, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "balcony",
+      "gym",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.9,
+    "reviewCount": 20
+  },
+  {
+    "id": "ath-008",
+    "destinationId": "athens",
+    "name": "Orchard Hotel",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Koukaki",
+    "description": "Hotel in Koukaki, 11 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge, a desk suitable for laptop work, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "family-rooms",
+      "wheelchair-accessible",
+      "airport-shuttle"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.5,
+    "reviewCount": 6
+  },
+  {
+    "id": "ath-009",
+    "destinationId": "athens",
+    "name": "Flint House",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Psyrri",
+    "description": "Family-run guesthouse in Psyrri, 8 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "parking",
+      "ev-charging",
+      "family-rooms",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 3
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 9.4,
+    "reviewCount": 7
+  },
+  {
+    "id": "ath-010",
+    "destinationId": "athens",
+    "name": "Hotel Sparrow",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Plaka",
+    "description": "Hotel in Plaka, 9 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge, a desk suitable for laptop work, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "parking",
+      "ev-charging",
+      "gym",
+      "family-rooms",
+      "pet-friendly",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7,
+    "reviewCount": 2
+  },
+  {
+    "id": "ath-011",
+    "destinationId": "athens",
+    "name": "Larch House",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Psyrri",
+    "description": "Family-run guesthouse in Psyrri, 4 minutes' walk from the nearest metro station. Offers a fully equipped kitchen, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 1500,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.6,
+    "reviewCount": 12
+  },
+  {
+    "id": "ath-012",
+    "destinationId": "athens",
+    "name": "Sedge Flats",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Koukaki",
+    "description": "Self-catering apartments in Koukaki, 2 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 4500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 9,
+    "reviewCount": 13
+  },
+  {
+    "id": "bcn-001",
+    "destinationId": "barcelona",
+    "name": "Cedar Apartments",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Gràcia",
+    "description": "Self-catering apartments in Gràcia, 5 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 14
+    },
+    "cleaningFeeCents": 4500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.5,
+    "reviewCount": 19
+  },
+  {
+    "id": "bcn-002",
+    "destinationId": "barcelona",
+    "name": "Timber Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Sant Antoni",
+    "description": "Self-catering apartments in Sant Antoni, 2 minutes' walk from the nearest bus stop. Offers a fully equipped kitchen, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "balcony",
+      "parking",
+      "family-rooms",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 7
+    },
+    "cleaningFeeCents": 4500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.3,
+    "reviewCount": 12
+  },
+  {
+    "id": "bcn-003",
+    "destinationId": "barcelona",
+    "name": "Umber House",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Eixample",
+    "description": "Family-run guesthouse in Eixample, 3 minutes' walk from the nearest metro station. Offers breakfast for an extra charge, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "balcony",
+      "parking",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 1500,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.3,
+    "reviewCount": 7
+  },
+  {
+    "id": "bcn-004",
+    "destinationId": "barcelona",
+    "name": "Fern Hostel",
+    "propertyType": "hostel",
+    "starRating": null,
+    "neighbourhood": "Barceloneta",
+    "description": "Hostel in Barceloneta, 5 minutes' walk from the nearest tram stop. Offers a shared guest kitchen, breakfast for an extra charge.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "kitchen",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.3,
+    "reviewCount": 4
+  },
+  {
+    "id": "bcn-005",
+    "destinationId": "barcelona",
+    "name": "Tide Hotel",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "El Born",
+    "description": "Hotel in El Born, 8 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "parking",
+      "ev-charging",
+      "family-rooms",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8,
+    "reviewCount": 7
+  },
+  {
+    "id": "bcn-006",
+    "destinationId": "barcelona",
+    "name": "Hotel Jasmine",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Eixample",
+    "description": "Hotel in Eixample, 11 minutes' walk from the nearest metro station. Offers breakfast for an extra charge, a desk suitable for laptop work, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "pool",
+      "gym",
+      "family-rooms",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 9.1,
+    "reviewCount": 8
+  },
+  {
+    "id": "bcn-007",
+    "destinationId": "barcelona",
+    "name": "Swift Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Barceloneta",
+    "description": "Self-catering apartments in Barceloneta, 9 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "family-rooms",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 6000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.6,
+    "reviewCount": 16
+  },
+  {
+    "id": "bcn-008",
+    "destinationId": "barcelona",
+    "name": "Juniper Hotel",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Barceloneta",
+    "description": "Hotel in Barceloneta, 2 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge, a desk suitable for laptop work, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "balcony",
+      "parking",
+      "gym",
+      "airport-shuttle"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 3
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.6,
+    "reviewCount": 17
+  },
+  {
+    "id": "bcn-009",
+    "destinationId": "barcelona",
+    "name": "Hotel Clove",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Sant Antoni",
+    "description": "Hotel in Sant Antoni, 4 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge, balconies in some units, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "balcony",
+      "pool",
+      "family-rooms",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.4,
+    "reviewCount": 16
+  },
+  {
+    "id": "bcn-010",
+    "destinationId": "barcelona",
+    "name": "Thyme Apartments",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Eixample",
+    "description": "Self-catering apartments in Eixample, 8 minutes' walk from the nearest bus stop. Offers a fully equipped kitchen, a desk suitable for laptop work, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "family-rooms",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 7
+    },
+    "cleaningFeeCents": 4500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 6,
+    "reviewCount": 1
+  },
+  {
+    "id": "bcn-011",
+    "destinationId": "barcelona",
+    "name": "Spruce Guesthouse",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Poble-sec",
+    "description": "Family-run guesthouse in Poble-sec, 3 minutes' walk from the nearest tram stop.",
+    "amenities": [
+      "wifi",
+      "air-conditioning"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 1500,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.9,
+    "reviewCount": 16
+  },
+  {
+    "id": "bcn-012",
+    "destinationId": "barcelona",
+    "name": "The Lupin",
+    "propertyType": "hotel",
+    "starRating": 5,
+    "neighbourhood": "Eixample",
+    "description": "Hotel in Eixample, 3 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "pool",
+      "family-rooms",
+      "pet-friendly",
+      "airport-shuttle"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 9.2,
+    "reviewCount": 17
+  },
+  {
+    "id": "ber-001",
+    "destinationId": "berlin",
+    "name": "Myrtle Hotel",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Prenzlauer Berg",
+    "description": "Hotel in Prenzlauer Berg, 11 minutes' walk from the nearest metro station. Offers breakfast for an extra charge, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "wheelchair-accessible",
+      "airport-shuttle"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 9.4,
+    "reviewCount": 20
+  },
+  {
+    "id": "ber-002",
+    "destinationId": "berlin",
+    "name": "Stone Apartments",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Friedrichshain",
+    "description": "Self-catering apartments in Friedrichshain, 9 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "family-rooms",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 7
+    },
+    "cleaningFeeCents": 3500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.4,
+    "reviewCount": 10
+  },
+  {
+    "id": "ber-003",
+    "destinationId": "berlin",
+    "name": "Amber Flats",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Kreuzberg",
+    "description": "Self-catering apartments in Kreuzberg, 9 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, balconies in some units, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "balcony",
+      "parking",
+      "family-rooms",
+      "pet-friendly",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 4000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.4,
+    "reviewCount": 19
+  },
+  {
+    "id": "ber-004",
+    "destinationId": "berlin",
+    "name": "Hotel Salt",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Mitte",
+    "description": "Hotel in Mitte, 3 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "gym",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.3,
+    "reviewCount": 3
+  },
+  {
+    "id": "ber-005",
+    "destinationId": "berlin",
+    "name": "Olive Flats",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Mitte",
+    "description": "Self-catering apartments in Mitte, 8 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "washing-machine",
+      "balcony",
+      "parking",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 4000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.7,
+    "reviewCount": 13
+  },
+  {
+    "id": "ber-006",
+    "destinationId": "berlin",
+    "name": "Basil Hotel",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Mitte",
+    "description": "Hotel in Mitte, 11 minutes' walk from the nearest metro station. Offers breakfast for an extra charge.",
+    "amenities": [
+      "wifi",
+      "breakfast",
+      "gym",
+      "family-rooms",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 3
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.7,
+    "reviewCount": 11
+  },
+  {
+    "id": "ber-007",
+    "destinationId": "berlin",
+    "name": "Oak Bunkhouse",
+    "propertyType": "hostel",
+    "starRating": null,
+    "neighbourhood": "Friedrichshain",
+    "description": "Hostel in Friedrichshain, 12 minutes' walk from the nearest tram stop. Offers a shared guest kitchen.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.6,
+    "reviewCount": 14
+  },
+  {
+    "id": "ber-008",
+    "destinationId": "berlin",
+    "name": "Robin Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Charlottenburg",
+    "description": "Self-catering apartments in Charlottenburg, 9 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 3500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.6,
+    "reviewCount": 7
+  },
+  {
+    "id": "ber-009",
+    "destinationId": "berlin",
+    "name": "Hazel Hotel",
+    "propertyType": "hotel",
+    "starRating": 5,
+    "neighbourhood": "Prenzlauer Berg",
+    "description": "Hotel in Prenzlauer Berg, 11 minutes' walk from the nearest metro station.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "gym",
+      "spa"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 7
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.6,
+    "reviewCount": 18
+  },
+  {
+    "id": "ber-010",
+    "destinationId": "berlin",
+    "name": "Plover House",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Friedrichshain",
+    "description": "Family-run guesthouse in Friedrichshain, 10 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen.",
+    "amenities": [
+      "wifi",
+      "kitchen"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 3
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.7,
+    "reviewCount": 3
+  },
+  {
+    "id": "ber-011",
+    "destinationId": "berlin",
+    "name": "Hotel Fennel",
+    "propertyType": "hotel",
+    "starRating": 5,
+    "neighbourhood": "Friedrichshain",
+    "description": "Hotel in Friedrichshain, 5 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge, balconies in some units, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "breakfast",
+      "balcony",
+      "pool",
+      "gym",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 7
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.2,
+    "reviewCount": 6
+  },
+  {
+    "id": "ber-012",
+    "destinationId": "berlin",
+    "name": "Nettle Rooms",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Charlottenburg",
+    "description": "Family-run guesthouse in Charlottenburg, 8 minutes' walk from the nearest tram stop.",
+    "amenities": [
+      "wifi",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": null,
+    "reviewCount": 0
+  },
+  {
+    "id": "lis-001",
+    "destinationId": "lisbon",
+    "name": "The Raven",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Alfama",
+    "description": "Hotel in Alfama, 8 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge, a desk suitable for laptop work, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 3
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.3,
+    "reviewCount": 4
+  },
+  {
+    "id": "lis-002",
+    "destinationId": "lisbon",
+    "name": "Hotel Bramble",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Graça",
+    "description": "Hotel in Graça, 4 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge, a desk suitable for laptop work, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 3
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.9,
+    "reviewCount": 12
+  },
+  {
+    "id": "lis-003",
+    "destinationId": "lisbon",
+    "name": "The Sycamore",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Cais do Sodré",
+    "description": "Hotel in Cais do Sodré, 3 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "gym"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.4,
+    "reviewCount": 16
+  },
+  {
+    "id": "lis-004",
+    "destinationId": "lisbon",
+    "name": "Anchor Apartments",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Cais do Sodré",
+    "description": "Self-catering apartments in Cais do Sodré, 5 minutes' walk from the nearest bus stop. Offers a fully equipped kitchen, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "balcony",
+      "family-rooms",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 4000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.6,
+    "reviewCount": 16
+  },
+  {
+    "id": "lis-005",
+    "destinationId": "lisbon",
+    "name": "Linden Apartments",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Belém",
+    "description": "Self-catering apartments in Belém, 4 minutes' walk from the nearest bus stop. Offers a fully equipped kitchen, a desk suitable for laptop work, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "balcony",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 14
+    },
+    "cleaningFeeCents": 4500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8,
+    "reviewCount": 12
+  },
+  {
+    "id": "lis-006",
+    "destinationId": "lisbon",
+    "name": "Quill Rooms",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Graça",
+    "description": "Family-run guesthouse in Graça, 5 minutes' walk from the nearest tram stop.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "parking",
+      "ev-charging",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.9,
+    "reviewCount": 7
+  },
+  {
+    "id": "lis-007",
+    "destinationId": "lisbon",
+    "name": "The Aster",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Graça",
+    "description": "Hotel in Graça, 4 minutes' walk from the nearest bus stop. Offers step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "gym",
+      "spa",
+      "family-rooms",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 3
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.8,
+    "reviewCount": 8
+  },
+  {
+    "id": "lis-008",
+    "destinationId": "lisbon",
+    "name": "Heather Bunkhouse",
+    "propertyType": "hostel",
+    "starRating": null,
+    "neighbourhood": "Baixa",
+    "description": "Hostel in Baixa, 6 minutes' walk from the nearest metro station. Offers a shared guest kitchen.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.4,
+    "reviewCount": 8
+  },
+  {
+    "id": "lis-009",
+    "destinationId": "lisbon",
+    "name": "Poplar Guesthouse",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Baixa",
+    "description": "Family-run guesthouse in Baixa, 4 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "parking",
+      "ev-charging",
+      "family-rooms",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 1500,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 6.7,
+    "reviewCount": 12
+  },
+  {
+    "id": "lis-010",
+    "destinationId": "lisbon",
+    "name": "Maple Apartments",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Cais do Sodré",
+    "description": "Self-catering apartments in Cais do Sodré, 3 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "family-rooms",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 6000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.4,
+    "reviewCount": 9
+  },
+  {
+    "id": "lis-011",
+    "destinationId": "lisbon",
+    "name": "Indigo Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Alfama",
+    "description": "Self-catering apartments in Alfama, 5 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "balcony",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 14
+    },
+    "cleaningFeeCents": 6000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 10,
+    "reviewCount": 5
+  },
+  {
+    "id": "lis-012",
+    "destinationId": "lisbon",
+    "name": "Saffron Hotel",
+    "propertyType": "hotel",
+    "starRating": 2,
+    "neighbourhood": "Belém",
+    "description": "Hotel in Belém, 12 minutes' walk from the nearest bus stop.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "pool",
+      "gym"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 3
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.4,
+    "reviewCount": 9
+  },
+  {
+    "id": "par-001",
+    "destinationId": "paris",
+    "name": "Cypress Bunkhouse",
+    "propertyType": "hostel",
+    "starRating": null,
+    "neighbourhood": "Batignolles",
+    "description": "Hostel in Batignolles, 10 minutes' walk from the nearest tram stop.",
+    "amenities": [
+      "wifi"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 6,
+    "reviewCount": 1
+  },
+  {
+    "id": "par-002",
+    "destinationId": "paris",
+    "name": "Wren Rooms",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Canal Saint-Martin",
+    "description": "Family-run guesthouse in Canal Saint-Martin, 8 minutes' walk from the nearest metro station. Offers breakfast for an extra charge, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "breakfast",
+      "pet-friendly",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 1000,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.8,
+    "reviewCount": 8
+  },
+  {
+    "id": "par-003",
+    "destinationId": "paris",
+    "name": "The Teal",
+    "propertyType": "hotel",
+    "starRating": 5,
+    "neighbourhood": "Batignolles",
+    "description": "Hotel in Batignolles, 2 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge.",
+    "amenities": [
+      "wifi",
+      "breakfast"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": null,
+    "reviewCount": 0
+  },
+  {
+    "id": "par-004",
+    "destinationId": "paris",
+    "name": "Osprey Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Saint-Germain-des-Prés",
+    "description": "Self-catering apartments in Saint-Germain-des-Prés, 12 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 7
+    },
+    "cleaningFeeCents": 5000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 10,
+    "reviewCount": 1
+  },
+  {
+    "id": "par-005",
+    "destinationId": "paris",
+    "name": "The Tern",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Canal Saint-Martin",
+    "description": "Hotel in Canal Saint-Martin, 7 minutes' walk from the nearest metro station. Offers breakfast for an extra charge.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "parking",
+      "gym"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.5,
+    "reviewCount": 2
+  },
+  {
+    "id": "par-006",
+    "destinationId": "paris",
+    "name": "Hotel Fig",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Batignolles",
+    "description": "Hotel in Batignolles, 8 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge, a desk suitable for laptop work, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.4,
+    "reviewCount": 14
+  },
+  {
+    "id": "par-007",
+    "destinationId": "paris",
+    "name": "The Sorrel",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Le Marais",
+    "description": "Hotel in Le Marais, 11 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "breakfast",
+      "workspace",
+      "gym"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.9,
+    "reviewCount": 11
+  },
+  {
+    "id": "par-008",
+    "destinationId": "paris",
+    "name": "Cormorant Apartments",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Bastille",
+    "description": "Self-catering apartments in Bastille, 7 minutes' walk from the nearest bus stop. Offers a fully equipped kitchen.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 5000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 9.2,
+    "reviewCount": 5
+  },
+  {
+    "id": "par-009",
+    "destinationId": "paris",
+    "name": "Willow House",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Bastille",
+    "description": "Family-run guesthouse in Bastille, 6 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "parking",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 9.2,
+    "reviewCount": 10
+  },
+  {
+    "id": "par-010",
+    "destinationId": "paris",
+    "name": "Elm Flats",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Montmartre",
+    "description": "Self-catering apartments in Montmartre, 7 minutes' walk from the nearest metro station. Offers a fully equipped kitchen.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 7500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.6,
+    "reviewCount": 18
+  },
+  {
+    "id": "par-011",
+    "destinationId": "paris",
+    "name": "Reed Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Batignolles",
+    "description": "Self-catering apartments in Batignolles, 10 minutes' walk from the nearest bus stop. Offers a fully equipped kitchen.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 4500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.4,
+    "reviewCount": 18
+  },
+  {
+    "id": "par-012",
+    "destinationId": "paris",
+    "name": "Tamarisk Hotel",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Batignolles",
+    "description": "Hotel in Batignolles, 7 minutes' walk from the nearest tram stop. Offers a desk suitable for laptop work, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "workspace",
+      "gym",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.7,
+    "reviewCount": 12
+  },
+  {
+    "id": "rom-001",
+    "destinationId": "rome",
+    "name": "Birch Flats",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Centro Storico",
+    "description": "Self-catering apartments in Centro Storico, 5 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "balcony",
+      "parking",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 7
+    },
+    "cleaningFeeCents": 7500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 6.3,
+    "reviewCount": 7
+  },
+  {
+    "id": "rom-002",
+    "destinationId": "rome",
+    "name": "The Rowan",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Centro Storico",
+    "description": "Hotel in Centro Storico, 7 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "parking",
+      "gym",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.5,
+    "reviewCount": 6
+  },
+  {
+    "id": "rom-003",
+    "destinationId": "rome",
+    "name": "Pine House",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Testaccio",
+    "description": "Family-run guesthouse in Testaccio, 8 minutes' walk from the nearest metro station. Offers breakfast for an extra charge.",
+    "amenities": [
+      "wifi",
+      "breakfast",
+      "parking",
+      "ev-charging",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.9,
+    "reviewCount": 10
+  },
+  {
+    "id": "rom-004",
+    "destinationId": "rome",
+    "name": "Bluebell Bunkhouse",
+    "propertyType": "hostel",
+    "starRating": null,
+    "neighbourhood": "Centro Storico",
+    "description": "Hostel in Centro Storico, 12 minutes' walk from the nearest tram stop. Offers a shared guest kitchen.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "washing-machine",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.7,
+    "reviewCount": 10
+  },
+  {
+    "id": "rom-005",
+    "destinationId": "rome",
+    "name": "Vetch Hotel",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Testaccio",
+    "description": "Hotel in Testaccio, 5 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge, balconies in some units, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "balcony",
+      "parking",
+      "pool",
+      "gym",
+      "spa",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.4,
+    "reviewCount": 15
+  },
+  {
+    "id": "rom-006",
+    "destinationId": "rome",
+    "name": "Ember Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Trastevere",
+    "description": "Self-catering apartments in Trastevere, 5 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "balcony",
+      "family-rooms",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 7500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.6,
+    "reviewCount": 8
+  },
+  {
+    "id": "rom-007",
+    "destinationId": "rome",
+    "name": "Ridge Rooms",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Prati",
+    "description": "Family-run guesthouse in Prati, 10 minutes' walk from the nearest metro station. Offers breakfast for an extra charge, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "balcony",
+      "parking"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 9.3,
+    "reviewCount": 17
+  },
+  {
+    "id": "rom-008",
+    "destinationId": "rome",
+    "name": "The Brook",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "San Lorenzo",
+    "description": "Hotel in San Lorenzo, 8 minutes' walk from the nearest metro station. Offers step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "parking",
+      "gym",
+      "family-rooms",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.1,
+    "reviewCount": 16
+  },
+  {
+    "id": "rom-009",
+    "destinationId": "rome",
+    "name": "Starling Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Prati",
+    "description": "Self-catering apartments in Prati, 5 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 7
+    },
+    "cleaningFeeCents": 4000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.5,
+    "reviewCount": 17
+  },
+  {
+    "id": "rom-010",
+    "destinationId": "rome",
+    "name": "Garnet Hotel",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Prati",
+    "description": "Hotel in Prati, 12 minutes' walk from the nearest metro station. Offers breakfast for an extra charge, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.3,
+    "reviewCount": 18
+  },
+  {
+    "id": "rom-011",
+    "destinationId": "rome",
+    "name": "Hotel Moss",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Monti",
+    "description": "Hotel in Monti, 3 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "parking",
+      "gym"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.2,
+    "reviewCount": 14
+  },
+  {
+    "id": "rom-012",
+    "destinationId": "rome",
+    "name": "Lark Apartments",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Testaccio",
+    "description": "Self-catering apartments in Testaccio, 6 minutes' walk from the nearest bus stop. Offers a fully equipped kitchen, a desk suitable for laptop work, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "balcony",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 5000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.4,
+    "reviewCount": 11
+  },
+  {
+    "id": "vie-001",
+    "destinationId": "vienna",
+    "name": "Copper Apartments",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Innere Stadt",
+    "description": "Self-catering apartments in Innere Stadt, 7 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, a desk suitable for laptop work, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "workspace",
+      "balcony"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 4500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 7.5,
+    "reviewCount": 15
+  },
+  {
+    "id": "vie-002",
+    "destinationId": "vienna",
+    "name": "Kelp Residences",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Leopoldstadt",
+    "description": "Self-catering apartments in Leopoldstadt, 5 minutes' walk from the nearest metro station. Offers a fully equipped kitchen, a desk suitable for laptop work.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "family-rooms",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 6000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": null,
+    "reviewCount": 0
+  },
+  {
+    "id": "vie-003",
+    "destinationId": "vienna",
+    "name": "Sage House",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Mariahilf",
+    "description": "Family-run guesthouse in Mariahilf, 7 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 1000,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8,
+    "reviewCount": 15
+  },
+  {
+    "id": "vie-004",
+    "destinationId": "vienna",
+    "name": "The Holly",
+    "propertyType": "hotel",
+    "starRating": 2,
+    "neighbourhood": "Leopoldstadt",
+    "description": "Hotel in Leopoldstadt, 3 minutes' walk from the nearest metro station. Offers a desk suitable for laptop work, balconies in some units, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "workspace",
+      "balcony",
+      "pet-friendly",
+      "wheelchair-accessible",
+      "airport-shuttle"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.3,
+    "reviewCount": 8
+  },
+  {
+    "id": "vie-005",
+    "destinationId": "vienna",
+    "name": "Hotel Pebble",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Josefstadt",
+    "description": "Hotel in Josefstadt, 12 minutes' walk from the nearest bus stop. Offers breakfast for an extra charge, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "balcony",
+      "gym"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.1,
+    "reviewCount": 7
+  },
+  {
+    "id": "vie-006",
+    "destinationId": "vienna",
+    "name": "Cobble Hostel",
+    "propertyType": "hostel",
+    "starRating": null,
+    "neighbourhood": "Josefstadt",
+    "description": "Hostel in Josefstadt, 8 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "family-rooms"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8.9,
+    "reviewCount": 7
+  },
+  {
+    "id": "vie-007",
+    "destinationId": "vienna",
+    "name": "Hotel Laurel",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Wieden",
+    "description": "Hotel in Wieden, 4 minutes' walk from the nearest metro station. Offers breakfast for an extra charge, a desk suitable for laptop work, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "breakfast",
+      "workspace",
+      "pet-friendly",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.1,
+    "reviewCount": 9
+  },
+  {
+    "id": "vie-008",
+    "destinationId": "vienna",
+    "name": "Kestrel Flats",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Leopoldstadt",
+    "description": "Self-catering apartments in Leopoldstadt, 11 minutes' walk from the nearest bus stop. Offers a fully equipped kitchen, balconies in some units.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "kitchen",
+      "washing-machine",
+      "balcony",
+      "pet-friendly"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 14
+    },
+    "cleaningFeeCents": 5500,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": 8,
+    "reviewCount": 1
+  },
+  {
+    "id": "vie-009",
+    "destinationId": "vienna",
+    "name": "Hotel Shale",
+    "propertyType": "hotel",
+    "starRating": 4,
+    "neighbourhood": "Neubau",
+    "description": "Hotel in Neubau, 5 minutes' walk from the nearest bus stop.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "parking",
+      "ev-charging",
+      "gym",
+      "airport-shuttle"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 2
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.2,
+    "reviewCount": 17
+  },
+  {
+    "id": "vie-010",
+    "destinationId": "vienna",
+    "name": "Sandpiper Flats",
+    "propertyType": "apartment",
+    "starRating": null,
+    "neighbourhood": "Mariahilf",
+    "description": "Self-catering apartments in Mariahilf, 9 minutes' walk from the nearest tram stop. Offers a fully equipped kitchen, a desk suitable for laptop work, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "kitchen",
+      "washing-machine",
+      "workspace",
+      "parking",
+      "family-rooms",
+      "pet-friendly",
+      "wheelchair-accessible"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 7
+    },
+    "cleaningFeeCents": 7000,
+    "checkInFrom": "16:00",
+    "checkOutUntil": "10:00",
+    "ratingAverage": null,
+    "reviewCount": 0
+  },
+  {
+    "id": "vie-011",
+    "destinationId": "vienna",
+    "name": "Rook House",
+    "propertyType": "guesthouse",
+    "starRating": null,
+    "neighbourhood": "Mariahilf",
+    "description": "Family-run guesthouse in Mariahilf, 5 minutes' walk from the nearest bus stop.",
+    "amenities": [
+      "wifi",
+      "air-conditioning",
+      "parking"
+    ],
+    "cancellationPolicy": {
+      "type": "non-refundable"
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "14:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 7.5,
+    "reviewCount": 14
+  },
+  {
+    "id": "vie-012",
+    "destinationId": "vienna",
+    "name": "The Heron",
+    "propertyType": "hotel",
+    "starRating": 3,
+    "neighbourhood": "Neubau",
+    "description": "Hotel in Neubau, 7 minutes' walk from the nearest tram stop. Offers breakfast for an extra charge, a desk suitable for laptop work, step-free access from the street.",
+    "amenities": [
+      "wifi",
+      "breakfast",
+      "workspace",
+      "parking",
+      "ev-charging",
+      "family-rooms",
+      "wheelchair-accessible",
+      "airport-shuttle"
+    ],
+    "cancellationPolicy": {
+      "type": "free-cancellation",
+      "freeCancellationDaysBefore": 1
+    },
+    "cleaningFeeCents": 0,
+    "checkInFrom": "15:00",
+    "checkOutUntil": "11:00",
+    "ratingAverage": 8.5,
+    "reviewCount": 15
+  }
+]

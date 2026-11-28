@@ -1,0 +1,66 @@
+[
+  {
+    "id": "amsterdam",
+    "name": "Amsterdam",
+    "country": "Netherlands",
+    "countryCode": "NL",
+    "taxRateBps": 1250,
+    "summary": "Canal-ring centre that is easiest to cover on foot, by bike or by tram."
+  },
+  {
+    "id": "athens",
+    "name": "Athens",
+    "country": "Greece",
+    "countryCode": "GR",
+    "taxRateBps": 1300,
+    "summary": "Ancient sites within walking distance of the central neighbourhoods; hot summers."
+  },
+  {
+    "id": "barcelona",
+    "name": "Barcelona",
+    "country": "Spain",
+    "countryCode": "ES",
+    "taxRateBps": 1000,
+    "summary": "Grid-planned Eixample, an old town and a city beach, linked by metro."
+  },
+  {
+    "id": "berlin",
+    "name": "Berlin",
+    "country": "Germany",
+    "countryCode": "DE",
+    "taxRateBps": 700,
+    "summary": "Spread-out city of distinct districts; the U-Bahn and S-Bahn cover most trips."
+  },
+  {
+    "id": "lisbon",
+    "name": "Lisbon",
+    "country": "Portugal",
+    "countryCode": "PT",
+    "taxRateBps": 600,
+    "summary": "Hilly riverside city; trams and funiculars help with the steepest streets."
+  },
+  {
+    "id": "paris",
+    "name": "Paris",
+    "country": "France",
+    "countryCode": "FR",
+    "taxRateBps": 1000,
+    "summary": "Dense central arrondissements with a metro station every few hundred metres."
+  },
+  {
+    "id": "rome",
+    "name": "Rome",
+    "country": "Italy",
+    "countryCode": "IT",
+    "taxRateBps": 1000,
+    "summary": "Historic centre best explored on foot; buses and two metro lines beyond it."
+  },
+  {
+    "id": "vienna",
+    "name": "Vienna",
+    "country": "Austria",
+    "countryCode": "AT",
+    "taxRateBps": 1000,
+    "summary": "Ring-road centre surrounded by residential districts with frequent trams."
+  }
+]
