@@ -1,0 +1,9 @@
+{
+  // Root config files only (vitest.config.ts). Each package and app has its own tsconfig.json.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["*.ts"]
+}

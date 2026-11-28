@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    // rootDir "." so the JSON imported from ../data is copied to dist/data next to dist/src.
+    "rootDir": ".",
+    "outDir": "dist",
+    "types": [],
+    "customConditions": []
+  },
+  "include": ["src/index.ts"]
+}

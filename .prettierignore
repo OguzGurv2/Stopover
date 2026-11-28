@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+fixtures/data/
+**/dist/
+**/.next/
+**/out/
+**/coverage/

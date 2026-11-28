@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // Isomorphic package: runs in browsers and Node. DOM lib supplies the shared WHATWG
+    // types (URLSearchParams, AbortSignal); do not use browser-only globals here.
+    "lib": ["ES2023", "DOM"]
+  },
+  "include": ["src", "test", "*.ts"]
+}
