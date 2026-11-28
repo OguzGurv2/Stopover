@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
@@ -26,7 +27,16 @@ export default defineConfig({
       },
       { extends: true, test: { name: 'fixtures', root: 'fixtures' } },
       { extends: true, test: { name: 'api', root: 'apps/api' } },
-      { extends: true, test: { name: 'web', root: 'apps/web' } },
+      {
+        extends: true,
+        resolve: { alias: { '@': fileURLToPath(new URL('./apps/web/src', import.meta.url)) } },
+        test: {
+          name: 'web',
+          root: 'apps/web',
+          environment: 'happy-dom',
+          setupFiles: ['./test/setup.ts'],
+        },
+      },
     ],
     include: ['src/**/*.test.{ts,tsx}', 'test/**/*.test.{ts,tsx}'],
     environment: 'node',
