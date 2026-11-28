@@ -20,7 +20,9 @@ import type { SearchQuery, SearchResultPage } from './search.js';
  * Service interfaces implemented twice: by the in-browser demo adapter and by the HTTP adapter
  * that talks to the local NestJS API. UI code depends only on these.
  *
- * Every method rejects with `ServiceError` (never a raw `Error`) and honours `signal`.
+ * Every method rejects with `ServiceError` (never a raw `Error`) and honours `signal`. The one
+ * exception is cancellation by the caller: when the caller's own `signal` aborts, the call rejects
+ * with `signal.reason` (an `AbortError`), exactly as `fetch` does, because nothing failed.
  */
 export interface MarketplaceService {
   /** Filter, sort and cursor-paginate stays. `VALIDATION_FAILED` on an invalid query or cursor. */

@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { priceBreakdownSchema } from './pricing.js';
+import { centsSchema } from './primitives.js';
 
 export const ERROR_CODES = [
   /** Input failed schema or business-rule validation. Not retryable. */
@@ -9,6 +11,11 @@ export const ERROR_CODES = [
   'NOT_AVAILABLE',
   /** The write lost a race: inventory was taken between check and commit. */
   'RESERVATION_CONFLICT',
+  /**
+   * The current total differs from `expectedTotalCents`. Nothing was reserved; `details` carry
+   * the new breakdown (`priceChangedDetailsSchema`) so the guest can confirm the new total.
+   */
+  'PRICE_CHANGED',
   /** The idempotency key was already used with a different payload. */
   'IDEMPOTENCY_KEY_REUSED',
   /** The call exceeded its deadline. Retryable for idempotent operations. */
@@ -26,6 +33,7 @@ export const ERROR_HTTP_STATUS: Readonly<Record<ErrorCode, number>> = {
   NOT_FOUND: 404,
   NOT_AVAILABLE: 409,
   RESERVATION_CONFLICT: 409,
+  PRICE_CHANGED: 409,
   IDEMPOTENCY_KEY_REUSED: 422,
   TIMEOUT: 504,
   UNAVAILABLE: 503,
@@ -47,6 +55,15 @@ export const validationIssueSchema = z.strictObject({
   message: z.string(),
 });
 export type ValidationIssue = z.infer<typeof validationIssueSchema>;
+
+/** `details` of a `PRICE_CHANGED` error. */
+export const priceChangedDetailsSchema = z.strictObject({
+  /** The total the guest was shown and sent. */
+  expectedTotalCents: centsSchema,
+  /** The current price for the same room, dates and guests. */
+  price: priceBreakdownSchema,
+});
+export type PriceChangedDetails = z.infer<typeof priceChangedDetailsSchema>;
 
 export const errorBodySchema = z.strictObject({
   code: errorCodeSchema,

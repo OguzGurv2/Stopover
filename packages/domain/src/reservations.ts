@@ -6,6 +6,7 @@ import {
   type CreateReservationInput,
   type IsoDate,
   type PriceBreakdown,
+  type PriceChangedDetails,
   type Reservation,
   type RoomType,
   type ValidationIssue,
@@ -55,7 +56,8 @@ export interface PreparedReservation {
  * Applies every reservation rule except the atomic write: schema, existence, dates relative to
  * `today`, capacity, availability on every night and the price the guest was shown.
  *
- * Throws `VALIDATION_FAILED`, `NOT_FOUND` or `NOT_AVAILABLE`. Callers still need an atomic
+ * Throws `VALIDATION_FAILED`, `NOT_FOUND`, `NOT_AVAILABLE` or `PRICE_CHANGED` (the current total
+ * differs from `expectedTotalCents`; details carry the new breakdown). Callers still need an atomic
  * check-and-decrement (a DB transaction in the API; a single IndexedDB transaction in the
  * demo) and map a lost race to `RESERVATION_CONFLICT`.
  */
@@ -111,14 +113,11 @@ export function prepareReservation(
     taxRateBps: requireDestination(index, accommodation.destinationId).taxRateBps,
   });
   if (price.totalCents !== req.expectedTotalCents) {
-    throw ServiceError.validation(
-      [
-        {
-          path: 'expectedTotalCents',
-          message: 'The price changed; check the new total before reserving',
-        },
-      ],
-      'Price mismatch',
+    const details: PriceChangedDetails = { expectedTotalCents: req.expectedTotalCents, price };
+    throw new ServiceError(
+      'PRICE_CHANGED',
+      'The total for this stay has changed; confirm the new total before reserving',
+      { details },
     );
   }
 

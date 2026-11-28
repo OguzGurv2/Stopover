@@ -104,7 +104,9 @@ no paid placement or hidden boost.
 
 `priceStay()` is the only price calculation: nightly rates + cleaning fee, then tax on that sum
 (rounded once, half up), in integer EUR cents. `PriceBreakdown.totalCents` is what the guest pays.
-Reservations carry `expectedTotalCents`; a mismatch is rejected rather than charged.
+Reservations carry `expectedTotalCents`; a mismatch is rejected with `PRICE_CHANGED` (the details
+carry the new breakdown) rather than charged. The guest confirms the new total, which is a new
+booking attempt with a new idempotency key.
 
 ### Derived inventory
 
@@ -141,13 +143,14 @@ transpilation of workspace sources.
 
 ## Error model
 
-| Code                     | HTTP | Meaning                                                         | Retry?                |
-| ------------------------ | ---- | --------------------------------------------------------------- | --------------------- |
-| `VALIDATION_FAILED`      | 400  | Schema or business rule failed; `details.issues[]` lists fields | No                    |
-| `NOT_FOUND`              | 404  | Unknown id (also used for another participant's reservation)    | No                    |
-| `NOT_AVAILABLE`          | 409  | Not free on every night when checked                            | No                    |
-| `RESERVATION_CONFLICT`   | 409  | Lost a race between check and commit                            | No                    |
-| `IDEMPOTENCY_KEY_REUSED` | 422  | Same key, different payload                                     | No                    |
-| `TIMEOUT`                | 504  | Deadline exceeded                                               | Idempotent calls only |
-| `UNAVAILABLE`            | 503  | Service or dependency down                                      | Idempotent calls only |
-| `INTERNAL`               | 500  | Unexpected                                                      | No                    |
+| Code                     | HTTP | Meaning                                                          | Retry?                |
+| ------------------------ | ---- | ---------------------------------------------------------------- | --------------------- |
+| `VALIDATION_FAILED`      | 400  | Schema or business rule failed; `details.issues[]` lists fields  | No                    |
+| `NOT_FOUND`              | 404  | Unknown id (also used for another participant's reservation)     | No                    |
+| `NOT_AVAILABLE`          | 409  | Not free on every night when checked                             | No                    |
+| `RESERVATION_CONFLICT`   | 409  | Lost a race between check and commit                             | No                    |
+| `PRICE_CHANGED`          | 409  | Total differs from `expectedTotalCents`; details carry new price | No (confirm, new key) |
+| `IDEMPOTENCY_KEY_REUSED` | 422  | Same key, different payload                                      | No                    |
+| `TIMEOUT`                | 504  | Deadline exceeded                                                | Idempotent calls only |
+| `UNAVAILABLE`            | 503  | Service or dependency down                                       | Idempotent calls only |
+| `INTERNAL`               | 500  | Unexpected                                                       | No                    |

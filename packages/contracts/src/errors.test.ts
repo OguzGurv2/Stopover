@@ -30,6 +30,7 @@ describe('ServiceError', () => {
 
   it('maps codes to HTTP status classes', () => {
     expect(new ServiceError('VALIDATION_FAILED', '').httpStatus).toBe(400);
+    expect(new ServiceError('PRICE_CHANGED', '').httpStatus).toBe(409);
     expect(new ServiceError('IDEMPOTENCY_KEY_REUSED', '').httpStatus).toBe(422);
     expect(new ServiceError('UNAVAILABLE', '').httpStatus).toBe(503);
   });

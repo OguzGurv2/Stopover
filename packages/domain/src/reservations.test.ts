@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ServiceError, type CreateReservationInput, type Reservation } from '@stopover/contracts';
+import {
+  priceChangedDetailsSchema,
+  ServiceError,
+  type CreateReservationInput,
+  type Reservation,
+} from '@stopover/contracts';
 import { SEED, smallCatalog, TODAY } from '../test/small-catalog.js';
 import { checkAvailability } from './availability.js';
 import { computeRefundCents, freeCancellationUntil } from './cancellation.js';
@@ -81,14 +86,16 @@ describe('prepareReservation', () => {
     ]);
   });
 
-  it('rejects a total that differs from the current price instead of charging it', () => {
+  it('rejects a total that differs from the current price with PRICE_CHANGED and the new price', () => {
+    const current = input().expectedTotalCents;
     const error = errorOf(() =>
-      prepareReservation(smallCatalog, input({ expectedTotalCents: 1 }), ctx),
+      prepareReservation(smallCatalog, input({ expectedTotalCents: current - 100 }), ctx),
     );
-    expect(error.code).toBe('VALIDATION_FAILED');
-    expect(error.details).toEqual({
-      issues: [expect.objectContaining({ path: 'expectedTotalCents' })],
-    });
+    expect(error.code).toBe('PRICE_CHANGED');
+    expect(error.retryable).toBe(false);
+    const details = priceChangedDetailsSchema.parse(error.details);
+    expect(details.expectedTotalCents).toBe(current - 100);
+    expect(details.price.totalCents).toBe(current);
   });
 
   it('prevents overbooking: NOT_AVAILABLE once reservations consume a night', () => {
