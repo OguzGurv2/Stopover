@@ -1,27 +1,23 @@
-import { BRAND, DEFAULT_SEARCH_QUERY } from '@stopover/contracts';
+import { DEFAULT_SEARCH_QUERY } from '@stopover/contracts';
 import { searchStays } from '@stopover/domain';
 import { catalog, CATALOG_ANCHOR_DATE, INVENTORY_SEED } from '@stopover/fixtures';
+import { Suspense } from 'react';
+import { SearchPage, StaticSearchPage } from '@/features/marketplace';
 
 /**
- * Phase 1 wiring check, rendered at build time: proves the static export can import the
- * contracts, domain and fixtures packages. Replaced by the marketplace in Phase 2.
+ * Pre-rendered at build time: the recommended stays for the default query (no dates, so no
+ * prices and nothing that can go stale) and a plain GET form. JavaScript then takes over and
+ * drives everything from the URL.
  */
 export default function HomePage() {
-  const results = searchStays(catalog, DEFAULT_SEARCH_QUERY, {
+  const initialPage = searchStays(catalog, DEFAULT_SEARCH_QUERY, {
     seed: INVENTORY_SEED,
-    today: CATALOG_ANCHOR_DATE, // unused without dates; fixed so the build is reproducible
+    today: CATALOG_ANCHOR_DATE, // not used without dates; fixed so the build is reproducible
   });
-
+  const destinations = catalog.destinations.map(({ id, name, country }) => ({ id, name, country }));
   return (
-    <main className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="text-2xl font-semibold">{BRAND.name}</h1>
-      <p className="mt-2">{BRAND.tagline}</p>
-      <p className="mt-6 text-sm">
-        Work in progress. The synthetic catalog has {catalog.accommodations.length} stays in{' '}
-        {catalog.destinations.length} cities ({catalog.destinations.map((d) => d.name).join(', ')});{' '}
-        {results.total} have a room for {DEFAULT_SEARCH_QUERY.guests} guests.
-      </p>
-      <p className="mt-2 text-sm">{BRAND.disclaimer}</p>
-    </main>
+    <Suspense fallback={<StaticSearchPage initialPage={initialPage} destinations={destinations} />}>
+      <SearchPage initialPage={initialPage} destinations={destinations} />
+    </Suspense>
   );
 }

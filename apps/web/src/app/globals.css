@@ -1,3 +1,5 @@
 @import 'tailwindcss';
+@import '@stopover/ui/theme.css';
 
-/* Design tokens arrive with the Phase 2 design system (docs/design.md). */
+/* Component classes live in packages/ui source; scan it so Tailwind generates them. */
+@source '../../../../packages/ui/src';
