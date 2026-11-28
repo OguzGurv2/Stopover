@@ -12,3 +12,5 @@ export { PriceBreakdown } from './components/price-breakdown';
 export { CancellationTerms, describeLocation, RatingSummary } from './components/stay-facts';
 export { StayIllustration } from './illustration/stay-illustration';
 export { describeFacade, facadeSpec, type FacadeInput } from './illustration/facade';
+export { cardPhoto, STOCK_PHOTOS, type StockPhoto } from './media/photos';
+export { PhotoCredit, StayPhoto } from './media/stay-photo';

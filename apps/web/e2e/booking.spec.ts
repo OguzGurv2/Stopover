@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { singleUnitStay, stayDates, tabTo } from './helpers';
 
 test('search, open a stay, reserve, see it in Trips and cancel it', async ({ page }) => {
@@ -14,14 +14,20 @@ test('search, open a stay, reserve, see it in Trips and cancel it', async ({ pag
   await expect(page).toHaveURL(new RegExp(`q=Vienna&checkin=${checkIn}&checkout=${checkOut}`));
   await expect(page.getByRole('heading', { name: /stays in Vienna/ })).toBeVisible();
 
-  const firstResult = page.getByRole('list', { name: 'Search results' }).getByRole('article').first();
+  const firstResult = page
+    .getByRole('list', { name: 'Search results' })
+    .getByRole('article')
+    .first();
   await expect(firstResult).toContainText('total');
   const name = (await firstResult.getByRole('heading').textContent())!.trim();
   await firstResult.getByRole('link').click();
 
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   await expect(page.getByText(/rooms? available\./)).toBeVisible();
-  await page.getByRole('link', { name: /^Reserve / }).first().click();
+  await page
+    .getByRole('link', { name: /^Reserve / })
+    .first()
+    .click();
 
   await expect(page.getByRole('heading', { name: 'Review and reserve' })).toBeVisible();
   await expect(page.getByText('No name, email or card needed')).toBeVisible();
@@ -38,7 +44,9 @@ test('search, open a stay, reserve, see it in Trips and cancel it', async ({ pag
   const dialog = page.getByRole('dialog', { name: `Cancel your stay at ${name}?` });
   await dialog.getByRole('button', { name: 'Cancel reservation' }).click();
   await expect(page.getByText(`Your stay at ${name} is cancelled.`)).toBeVisible();
-  await expect(page.getByRole('region', { name: /Cancelled/ }).getByRole('article', { name })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: /Cancelled/ }).getByRole('article', { name }),
+  ).toBeVisible();
 });
 
 test('back and forward replay searches from the URL', async ({ page }) => {
@@ -64,6 +72,7 @@ test('"Show more" appends the next page and moves focus to it', async ({ page })
 
 test('a second guest cannot take the last unit: the stale page says so', async ({ browser }) => {
   const context = await browser.newContext();
+  await context.route('https://images.unsplash.com/**', (route) => route.abort('blockedbyclient'));
   const stay = singleUnitStay();
   const url = `./stays/${stay.accommodationId}/book/?room=${stay.roomTypeId}&checkin=${stay.checkIn}&checkout=${stay.checkOut}`;
   const first = await context.newPage();

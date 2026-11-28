@@ -13,6 +13,10 @@ export function SiteFooter() {
             Stays, rooms, prices and reviews are synthetic, generated from a fixed seed. City and
             neighbourhood names are real.
           </p>
+          <p>
+            Room photos are Unsplash stock images, credited on each stay page; they do not show the
+            properties. Building drawings are original illustrations.
+          </p>
           <p>Reservations stay in this browser. No accounts, no personal data, no payments.</p>
         </div>
       </div>

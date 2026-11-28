@@ -13,7 +13,7 @@ export const BRAND = {
   slug: 'stopover',
   /** Shown wherever data could be mistaken for a real booking service. */
   disclaimer:
-    'Portfolio project. All properties, prices, reviews and reservations are fictional; no real bookings are made.',
+    'Portfolio project. Properties, prices, reviews and reservations are fictional and room photos are stock images; no real bookings are made.',
 } as const;
 
 export type Brand = typeof BRAND;

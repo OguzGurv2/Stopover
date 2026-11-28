@@ -31,9 +31,14 @@ import { BASE_PATH, routes } from '@/lib/routes';
 import { isAbortError, useServices, useToday } from '@/platform';
 import { PriceBreakdown } from '../components/price-breakdown';
 import { CancellationTerms } from '../components/stay-facts';
+import type { FacadeInput } from '../illustration/facade';
+import { roomPhotos } from '../media/photos';
+import { StayPhoto } from '../media/stay-photo';
 import { dateErrors } from '../search/search-form';
 
 export interface StayAvailabilityProps {
+  /** For the room photos and their drawing placeholder. */
+  stay: FacadeInput;
   accommodationId: string;
   cancellationPolicy: CancellationPolicy;
   roomTypes: readonly RoomType[];
@@ -47,6 +52,7 @@ type AvailabilityState =
 
 /** Rooms with live availability and the full price for the dates in the URL. */
 export function StayAvailability({
+  stay: stayFacade,
   accommodationId,
   cancellationPolicy,
   roomTypes,
@@ -208,6 +214,7 @@ export function StayAvailability({
       ) : null}
 
       <RoomList
+        stay={stayFacade}
         accommodationId={accommodationId}
         roomTypes={roomTypes}
         rooms={rooms}
@@ -226,6 +233,7 @@ export function StayAvailability({
 }
 
 export interface RoomListProps {
+  stay: FacadeInput;
   accommodationId: string;
   roomTypes: readonly RoomType[];
   /** Null without dates (or while loading). */
@@ -240,6 +248,7 @@ export interface RoomListProps {
 
 /** Room facts are static; the status and price column depends on the dates. */
 export function RoomList({
+  stay,
   accommodationId,
   roomTypes,
   rooms,
@@ -250,6 +259,10 @@ export function RoomList({
   guests,
 }: RoomListProps) {
   const byId = new Map(rooms?.map((r) => [r.roomTypeId, r]));
+  const photos = roomPhotos(
+    stay,
+    roomTypes.map((r) => r.id),
+  );
   return (
     <>
       <CancellationTerms
@@ -263,8 +276,15 @@ export function RoomList({
           return (
             <li
               key={room.id}
-              className="grid gap-4 rounded-panel border border-rule bg-paper p-4 md:grid-cols-[minmax(0,1fr)_17rem]"
+              className="grid gap-4 overflow-hidden rounded-panel border border-rule bg-paper p-4 sm:grid-cols-[9rem_minmax(0,1fr)] md:grid-cols-[10rem_minmax(0,1fr)_17rem]"
             >
+              <StayPhoto
+                stay={stay}
+                photo={photos[room.id]!}
+                alt={`${photos[room.id]!.alt} (stock photo)`}
+                sizes="(min-width: 768px) 176px, (min-width: 640px) 160px, 440px"
+                className="-mx-4 -mt-4 aspect-[3/2] sm:mx-0 sm:-my-4 sm:-ml-4 sm:aspect-auto sm:min-h-36 sm:self-stretch"
+              />
               <div className="min-w-0">
                 <h3 className="display-tight text-xl text-ink">{room.name}</h3>
                 <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate">
@@ -283,7 +303,7 @@ export function RoomList({
                 </ul>
                 <p className="mt-2 max-w-[60ch] text-sm text-ink">{room.description}</p>
               </div>
-              <div className="border-t border-rule pt-3 md:border-t-0 md:border-l md:pt-0 md:pl-4">
+              <div className="border-t border-rule pt-3 sm:col-span-2 md:col-span-1 md:border-t-0 md:border-l md:pt-0 md:pl-4">
                 <RoomStatus
                   accommodationId={accommodationId}
                   room={room}

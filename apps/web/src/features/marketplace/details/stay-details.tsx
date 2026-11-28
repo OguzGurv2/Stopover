@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { percentFromBps, plural } from '@/lib/format';
 import { routes } from '@/lib/routes';
-import { StayIllustration } from '../illustration/stay-illustration';
 import { AMENITY_ICONS, describeLocation, RatingSummary } from '../components/stay-facts';
 import { StaticRoomList, StayAvailability } from './stay-availability';
+import { StayGallery } from './stay-gallery';
 import { StayReviews } from './stay-reviews';
 import { TrackStayView } from './track-stay-view';
 
@@ -56,13 +56,7 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
       </nav>
 
       <header className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-10">
-        <div className="overflow-hidden rounded-panel border border-rule bg-mist">
-          <StayIllustration
-            stay={summary}
-            decorative={false}
-            className="block aspect-[4/3] w-full"
-          />
-        </div>
+        <StayGallery stay={summary} />
         <div className="flex flex-col">
           <h1 id="stay-name" className="display-tight text-4xl text-ink sm:text-5xl">
             {stay.name}
@@ -114,6 +108,7 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
                   </p>
                 </noscript>
                 <StaticRoomList
+                  stay={summary}
                   accommodationId={stay.id}
                   roomTypes={stay.roomTypes}
                   cancellationPolicy={stay.cancellationPolicy}
@@ -122,6 +117,7 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
             }
           >
             <StayAvailability
+              stay={summary}
               accommodationId={stay.id}
               cancellationPolicy={stay.cancellationPolicy}
               roomTypes={stay.roomTypes}

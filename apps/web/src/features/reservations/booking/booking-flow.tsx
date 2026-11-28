@@ -25,8 +25,9 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
   CancellationTerms,
+  cardPhoto,
   PriceBreakdown,
-  StayIllustration,
+  StayPhoto,
   type FacadeInput,
 } from '@/features/marketplace';
 import { bookingReference, formatLongDate, formatStayDates, money, plural } from '@/lib/format';
@@ -349,9 +350,13 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
                 Your stay
               </h2>
               <div className="flex gap-4">
-                <div className="w-28 shrink-0 overflow-hidden rounded-control sm:w-36">
-                  <StayIllustration stay={stay} className="block aspect-[4/3] w-full" />
-                </div>
+                <StayPhoto
+                  stay={stay}
+                  photo={cardPhoto(stay)}
+                  sizes="144px"
+                  priority
+                  className="aspect-[4/3] w-28 shrink-0 self-start rounded-plate sm:w-36"
+                />
                 <div className="min-w-0">
                   <p className="display-tight text-2xl text-ink">{stay.name}</p>
                   <p className="text-sm text-slate">
@@ -539,9 +544,12 @@ function Confirmation({
         labelledBy="confirmed-stay"
         main={
           <div className="flex gap-4">
-            <div className="w-24 shrink-0 overflow-hidden rounded-control sm:w-32">
-              <StayIllustration stay={stay} className="block aspect-[4/3] w-full" />
-            </div>
+            <StayPhoto
+              stay={stay}
+              photo={cardPhoto(stay)}
+              sizes="128px"
+              className="aspect-[4/3] w-24 shrink-0 self-start rounded-plate sm:w-32"
+            />
             <div className="min-w-0">
               <h2 id="confirmed-stay" className="display-tight text-2xl text-ink">
                 {reservation.accommodationName}

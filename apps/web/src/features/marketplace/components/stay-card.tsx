@@ -2,7 +2,8 @@ import type { AmenityCode, SearchResultItem } from '@stopover/contracts';
 import { buttonClassName, cx } from '@stopover/ui';
 import Link from 'next/link';
 import { money, plural } from '@/lib/format';
-import { StayIllustration } from '../illustration/stay-illustration';
+import { cardPhoto } from '../media/photos';
+import { StayPhoto } from '../media/stay-photo';
 import {
   AmenityHighlights,
   CancellationTerms,
@@ -30,6 +31,8 @@ export interface StayCardProps {
   onOpen?: () => void;
   /** For focus management after "Show more". */
   headingRef?: (element: HTMLHeadingElement | null) => void;
+  /** The first card is above the fold: load its photo eagerly. */
+  priority?: boolean;
 }
 
 export function StayCard({
@@ -40,6 +43,7 @@ export function StayCard({
   variant = 'standard',
   onOpen,
   headingRef,
+  priority = false,
 }: StayCardProps) {
   const { accommodation: stay, offer } = item;
   const headingId = `stay-${stay.id}-name`;
@@ -50,14 +54,20 @@ export function StayCard({
       aria-labelledby={headingId}
       data-variant={variant}
       className={cx(
-        'group relative grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-3 rounded-panel border border-rule bg-paper p-3',
+        'group relative grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-3 overflow-hidden rounded-panel border border-rule bg-paper p-3',
         'sm:grid-cols-[11rem_minmax(0,1fr)_11.5rem] sm:gap-x-5',
         'hover:border-control has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-canal',
       )}
     >
-      <div className="aspect-square overflow-hidden rounded-control bg-mist sm:aspect-[4/3] sm:self-start">
-        <StayIllustration stay={stay} className="block size-full" />
-      </div>
+      {/* Flush with the card's edge from sm up (one rounded shape, not a box in a box). */}
+      <StayPhoto
+        stay={stay}
+        photo={cardPhoto(stay)}
+        aspect="1:1"
+        sizes="(min-width: 640px) 188px, 104px"
+        priority={priority}
+        className="aspect-square self-start rounded-plate sm:-my-3 sm:-ml-3 sm:aspect-auto sm:min-h-44 sm:self-stretch sm:rounded-none"
+      />
 
       <div className="min-w-0">
         <h3

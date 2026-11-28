@@ -24,7 +24,12 @@ export function singleUnitStay() {
     for (let offset = 14; offset < 150; offset++) {
       const checkIn = addDays(today(), offset);
       if (deriveNightlyInventory(INVENTORY_SEED, room, checkIn) === 1) {
-        return { accommodationId: room.accommodationId, roomTypeId: room.id, checkIn, checkOut: addDays(checkIn, 1) };
+        return {
+          accommodationId: room.accommodationId,
+          roomTypeId: room.id,
+          checkIn,
+          checkOut: addDays(checkIn, 1),
+        };
       }
     }
   }

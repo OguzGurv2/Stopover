@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test, useStandInPhotos } from './fixtures';
 import { stayDates } from './helpers';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -16,6 +17,11 @@ async function expectNoViolations(page: Page) {
 
 const { checkIn, checkOut } = stayDates(28, 3);
 
+// Check the pages with their photos present (stand-ins of the real size, no network).
+test.beforeEach(async ({ page }) => {
+  await useStandInPhotos(page);
+});
+
 test('search page without dates', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('list', { name: 'Search results' })).toBeVisible();
@@ -24,7 +30,9 @@ test('search page without dates', async ({ page }) => {
 
 test('search page with dates and an open suggestion list', async ({ page }) => {
   await page.goto(`./?q=Paris&checkin=${checkIn}&checkout=${checkOut}`);
-  await expect(page.getByRole('list', { name: 'Search results' }).getByRole('article').first()).toContainText('total');
+  await expect(
+    page.getByRole('list', { name: 'Search results' }).getByRole('article').first(),
+  ).toContainText('total');
   await expectNoViolations(page);
   await page.getByRole('combobox', { name: 'Destination' }).fill('a');
   await expect(page.getByRole('listbox')).toBeVisible();
@@ -41,7 +49,10 @@ test('stay details with prices and reviews', async ({ page }) => {
 
 test('booking review, confirmation, trips and the cancel dialog', async ({ page }) => {
   await page.goto(`./stays/ath-006/?checkin=${checkIn}&checkout=${checkOut}`);
-  await page.getByRole('link', { name: /^Reserve / }).first().click();
+  await page
+    .getByRole('link', { name: /^Reserve / })
+    .first()
+    .click();
   await expect(page.getByRole('button', { name: /Confirm reservation, €/ })).toBeVisible();
   await expectNoViolations(page);
   await page.getByRole('button', { name: /Confirm reservation, €/ }).click();
@@ -50,7 +61,10 @@ test('booking review, confirmation, trips and the cancel dialog', async ({ page 
   await page.getByRole('link', { name: 'View your trips' }).click();
   await expect(page.getByRole('region', { name: /Upcoming/ })).toBeVisible();
   await expectNoViolations(page);
-  await page.getByRole('button', { name: /^Cancel reservation at / }).first().click();
+  await page
+    .getByRole('button', { name: /^Cancel reservation at / })
+    .first()
+    .click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expectNoViolations(page);
 });

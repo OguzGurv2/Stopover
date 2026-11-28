@@ -5,7 +5,7 @@ import { computeRefundCents } from '@stopover/domain';
 import { Button, Dialog, InlineMessage, LinkButton, Skeleton } from '@stopover/ui';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { CancellationTerms, StayIllustration, type FacadeInput } from '@/features/marketplace';
+import { CancellationTerms, cardPhoto, StayPhoto, type FacadeInput } from '@/features/marketplace';
 import { bookingReference, formatDay, formatStayDates, money, plural } from '@/lib/format';
 import { routes } from '@/lib/routes';
 import {
@@ -314,12 +314,12 @@ function TripTicket({
       main={
         <div className="flex gap-4">
           {stay ? (
-            <div className="w-24 shrink-0 overflow-hidden rounded-control sm:w-32">
-              <StayIllustration
-                stay={stay}
-                className={`block aspect-[4/3] w-full ${cancelled ? 'opacity-60 grayscale' : ''}`}
-              />
-            </div>
+            <StayPhoto
+              stay={stay}
+              photo={cardPhoto(stay)}
+              sizes="128px"
+              className={`aspect-[4/3] w-24 shrink-0 self-start rounded-plate sm:w-32 ${cancelled ? 'opacity-60 grayscale' : ''}`}
+            />
           ) : null}
           <div className="min-w-0">
             <h3 id={headingId} className="display-tight text-2xl text-ink">

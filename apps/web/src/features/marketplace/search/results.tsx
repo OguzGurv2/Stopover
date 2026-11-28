@@ -55,8 +55,8 @@ export function searchSummary(query: SearchQuery): string {
 
 function ResultSkeleton() {
   return (
-    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 rounded-panel border border-rule bg-paper p-3 sm:grid-cols-[11rem_minmax(0,1fr)_11.5rem] sm:gap-5">
-      <Skeleton className="aspect-square sm:aspect-[4/3]" />
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 overflow-hidden rounded-panel border border-rule bg-paper p-3 sm:grid-cols-[11rem_minmax(0,1fr)_11.5rem] sm:gap-5">
+      <Skeleton className="aspect-square sm:-my-3 sm:-ml-3 sm:aspect-auto sm:min-h-44 sm:rounded-none" />
       <div className="space-y-2 pt-1">
         <Skeleton className="h-5 w-2/3" />
         <Skeleton className="h-4 w-1/2" />
@@ -207,6 +207,7 @@ export function Results({
                   guests={query.guests}
                   preferAmenities={query.amenities}
                   variant={variant}
+                  priority={index === 0}
                   onOpen={() => onOpenResult?.(item.accommodation.id, index + 1)}
                   headingRef={(el) => {
                     headings.current[index] = el;
