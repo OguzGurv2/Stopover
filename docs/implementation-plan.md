@@ -97,3 +97,18 @@ demo experiment service with browser-only start/stop; `/engineering/` and
 `/engineering/experiments/`; ADRs 0002 and 0003; Playwright and axe coverage for the new pages.
 Contract changes: experiment plan and metric roles, experiment-backed flags, both hash buckets
 on assignments.
+
+## Phase 4 status
+
+Done: reliability maths in `@stopover/domain` (nearest-rank and linear percentiles checked
+against NumPy, outcome classification, SLIs, SLO evaluation, event and time error budgets,
+burn rates, multi-window alerts with window-derived thresholds and compressed time, request
+summaries, a seeded 28-day history); `MetricsService` and the reliability vocabulary in
+contracts; telemetry, per-attempt deadlines, bounded retries and lazily loaded fault injection
+in the platform's interceptor chain; a browser emulation of the read cache with explicit
+invalidation; stale search results, stay pages without reviews or availability, and booking
+timeouts reconciled with the same idempotency key; the failure banner;
+`/engineering/reliability/`; [ADR 0006](adr/0006-slis-slos-error-budgets.md) and
+[reliability-scenarios.md](reliability-scenarios.md); Playwright and axe coverage for every
+scenario. Contract changes: `MetricsService` on `ServiceContainer`, reliability schemas and
+constants, `API_ROUTES.reliabilitySnapshot` for Phase 5.

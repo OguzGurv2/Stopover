@@ -14,7 +14,7 @@ walkthroughs, benchmarks, limitations) arrives with Phase 6.
 | 1     | Repository setup, architecture plan, shared contracts   | Done        |
 | 2     | Static marketplace demo with synthetic data             | Done        |
 | 3     | Experimentation module and dashboard                    | Done        |
-| 4     | Reliability instrumentation and failure simulation      | Not started |
+| 4     | Reliability instrumentation and failure simulation      | Done        |
 | 5     | Local NestJS backend, PostgreSQL and Redis              | Not started |
 | 6     | Automated testing, CI/CD and documentation              | Not started |
 | 7     | UI refinement and optional micro-frontend demonstration | Not started |
@@ -38,6 +38,14 @@ deterministic variant, and `/engineering/experiments/` analyses both a seeded si
 events your own clicks record in the browser. Statistics reference values can be recomputed
 with `python3 packages/experimentation/reference/reference_values.py` (needs SciPy, statsmodels
 and mmh3; nothing in the build uses Python).
+
+`/engineering/reliability/` shows SLIs against the example objectives, error budgets and
+burn-rate alerts, measured in your browser and over a simulated 28 days. Switch on failure
+scenarios there (slow responses, cache misses, an outage, partial failures, timeouts,
+reservation conflicts) and watch the marketplace degrade and recover; see
+[docs/reliability-scenarios.md](docs/reliability-scenarios.md). Percentile reference values can be
+recomputed with `python3 packages/domain/reference/percentile_reference.py` (needs NumPy). Demo
+windows and synthetic workloads do not establish production reliability.
 
 See [docs/implementation-plan.md](docs/implementation-plan.md),
 [docs/architecture.md](docs/architecture.md) and [docs/adr](docs/adr).

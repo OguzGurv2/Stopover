@@ -216,9 +216,7 @@ test.describe('search cards in A', () => {
   });
 });
 
-test('the engineering index links the experiments and reliability dashboards', async ({
-  page,
-}) => {
+test('the engineering index links the experiments and reliability dashboards', async ({ page }) => {
   await page.goto('./');
   await page
     .getByRole('navigation', { name: 'Main' })

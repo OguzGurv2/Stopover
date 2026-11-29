@@ -75,6 +75,26 @@ the palette checks (lightness and chroma in band, colour-vision-deficiency ΔE 2
 act on this", and from the status colours, which mean good or bad. A difference between arms is
 drawn in ink: it belongs to neither.
 
+**Reliability page.** The same structure: a header with a status aside (failure scenarios in
+this browser), a left rail of controls (scenarios, workload), and one loud element, an ink
+alert plate that names the most urgent thing about the objectives (paging, a ticket, a spent or
+low budget, or all met). Its status stripe uses `critical-on-ink` (#F28B7D, 6.5:1 on ink) for
+pages. Error budgets are meters whose fill is what remains, coloured by the status tokens and
+always paired with the words ("74% left", "Overspent"). Source tags print the project's exact
+source names (`measured-browser`, `simulated`, `measured-local-api`). While a failure scenario
+is on, every other page carries a `caution-tint` band under the header that names the scenarios
+and turns them off in one click; degraded states on the marketplace (earlier results, no
+reviews, browse-only, an unanswered booking) are `caution` messages, not errors, because the
+page still works.
+
+Latency percentiles are drawn as an ordinal ramp in the enamel blue of `series-a`, lighter for
+p50 and darker for p99: `latency-p50` #8FB0DB, `latency-p95` #2D6CB5, `latency-p99` #173A66,
+validated with the dataviz ordinal checks on paper (monotone lightness, steps of at least 0.06,
+light end 2.2:1). Single-series lines (error rate, budget left) are ink; reference lines (a
+latency threshold, the error rate an objective allows) are 1 px `caution`; the steady-spend line
+on the burn-down is 1 px slate. Incidents are `platform` bands numbered in time order, and alert
+strips under the burn-down use `critical` for pages and `caution` for tickets.
+
 **Charts.** Hand-written HTML and SVG, no chart library. Interval charts are dots on whiskers
 with the value printed at the row end and an axis zoomed to the intervals (position, not length,
 carries the value). The peeking chart uses a labelled log scale for p-values so the 0.05 line and

@@ -63,6 +63,12 @@ The statistics tests hardcode reference values computed once with SciPy 1.18.1, 
 and mmh3 5.3.1 by `packages/experimentation/reference/reference_values.py`; Python is not part of
 the build, the tests or CI.
 
+## Added in Phase 4
+
+No new packages. Percentile tests hardcode reference values computed once with NumPy 2.5.3 by
+`packages/domain/reference/percentile_reference.py`; as in Phase 3, Python is not part of the
+build, the tests or CI.
+
 ## Chosen for later phases (not installed yet)
 
 | Package                | Version | Reasoning                                                                                                                                                                               |

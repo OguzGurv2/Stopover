@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 3 (experimentation). Sections marked _planned_ describe the agreed design for later
+Status: Phase 4 (reliability). Sections marked _planned_ describe the agreed design for later
 phases.
 
 ## Module map
@@ -8,19 +8,22 @@ phases.
 ```
 apps/web                 Next.js App Router, static export. Routes are thin; features own logic.
   src/app/               routes: /, /stays/[id]/, /stays/[id]/book/, /trips/,
-                         /engineering/, /engineering/experiments/
+                         /engineering/, /engineering/experiments/, /engineering/reliability/
   src/features/marketplace   search, results, stay details, photos and facade drawings
   src/features/reservations  booking review and confirmation, trips, cancellation
   src/features/experiments   experiments dashboard, simulator UI, engineering index
-  src/features/reliability   SLO dashboard and fault injection                    (planned)
-  src/platform/          config, service container + interceptor seam, demo adapter,
-                         IndexedDB store, participant id, event tracking, experiment
-                         context and feature flags
+  src/features/reliability   SLO dashboard, failure-scenario controls, browser workload
+  src/platform/          config, service container + interceptor seam (telemetry,
+                         deadlines and retries, fault injection), demo adapter with its
+                         read cache, IndexedDB stores, metrics service, participant id,
+                         event tracking, experiment context and feature flags
   src/lib/               formatting (money, dates) and the route table
 apps/api                 NestJS + Prisma + Redis. Local only, never deployed.       (health only)
 packages/contracts       zod schemas, inferred types, service interfaces, errors, HTTP routes
 packages/domain          pure business logic: dates, money, pricing, derived inventory,
-                         availability, search, reservation rules, seeded PRNG
+                         availability, search, reservation rules, seeded PRNG, reliability
+                         maths (percentiles, SLIs, SLOs, error budgets, burn-rate alerts,
+                         request summaries, simulated history)
 packages/experimentation assignment, flag config and evaluation, exposure ids, event analysis,
                          statistics, decision readiness, seeded simulator
 packages/ui              design tokens and accessible primitives
@@ -55,6 +58,7 @@ UI code depends only on the interfaces in `@stopover/contracts`:
 - `ReservationService`: `createReservation(input, { idempotencyKey, signal })`, `cancelReservation`, `listReservations`
 - `EventService`: `track`, `list`
 - `ExperimentService`: `listExperiments`, `getExperimentStatus`, `setExperimentStatus`
+- `MetricsService`: `getReliabilitySnapshot({ source, from, to, bucketMs })`, `clearMeasurements`
 
 `ServiceContainer` groups them; the web app provides one container through React context, chosen
 once at start-up from the mode. Both adapters must:
@@ -66,14 +70,14 @@ once at start-up from the mode. Both adapters must:
 The HTTP mapping (`API_ROUTES`, `HTTP_HEADER`) also lives in contracts so the HTTP adapter and the
 NestJS controllers cannot drift. Errors travel as `{ error: { code, message, details?, requestId? } }`.
 
-Retries (_planned, platform layer_): at most 2, exponential backoff with jitter, only for reads and
-for `createReservation` with the same idempotency key, only on `TIMEOUT` / `UNAVAILABLE`.
+Deadlines and retries live in the platform's interceptor chain, so both adapters get them (see
+Reliability below).
 
 ## Demo adapter (Phase 2)
 
 `createPlatform()` picks the adapter from `NEXT_PUBLIC_STOPOVER_MODE` once per page load and routes
-every service method through one interceptor chain (`wrapContainer`). Nothing uses the chain yet;
-Phase 4 adds telemetry and fault injection there without touching features or adapters.
+every service method through one interceptor chain (`wrapContainer`); Phase 4 filled it (see
+Reliability below) without touching features or adapter contracts.
 
 The demo container is a thin facade. Each call goes through a runner that adds a small,
 deterministic **simulated** latency (labelled as such in code), composes the caller's
@@ -166,6 +170,55 @@ flowchart LR
   160 ms.
 - **Local mode** (_planned, Phase 5_): the API will store overrides and events in PostgreSQL;
   flags and analysis come from the same package.
+
+## Reliability (Phase 4)
+
+```mermaid
+flowchart LR
+  F["Feature<br/>(search, stay, booking)"] --> T["Telemetry<br/>one record per call"]
+  T --> R["Resilience<br/>deadline per attempt,<br/>≤ 2 retries, full jitter"]
+  R --> X["Fault injection<br/>(lazy, only while on)"]
+  X --> A["Adapter<br/>demo: cache → runner → domain"]
+  T -->|"memory ring,<br/>batched"| DB[("IndexedDB<br/>stopover-telemetry")]
+  DB --> M["MetricsService<br/>summariseRequests"]
+  M --> D["/engineering/reliability/"]
+  LS[("localStorage<br/>stopover.faults")] -.->|"storage event,<br/>every tab"| X
+  LS -.-> B["Banner on every page"]
+```
+
+- **Chain** (`platform/container.ts`, outermost first): telemetry times the call as the caller
+  sees it, retries included; resilience gives every attempt its own deadline (2.5 s reads, 4 s
+  reservations) composed with the caller's signal and retries `TIMEOUT` and `UNAVAILABLE` at
+  most twice with full-jitter backoff, only for reads and for reservation creation (whose
+  arguments, and so idempotency key, are unchanged); fault injection runs innermost, once per
+  attempt, so injected failures meet the same deadlines and retries as real ones. Events,
+  experiments and metrics pass through untouched. Policies: `platform/operations.ts`.
+- **Per-call context**: one mutable object per logical call (attempts, retried codes, active
+  scenarios, cache hint and status), shared by the interceptors and handed to the adapter on
+  the options object under a symbol. Like request and response headers, it stays out of the
+  contracts.
+- **Telemetry**: a push onto a 2 000-record memory ring per call; batches go to IndexedDB
+  (`stopover-telemetry`, capped at 5 000, oldest dropped) a second later, through a chunk
+  loaded on the first write. Measured overhead in Node 22 under Vitest on the development
+  machine: about 2 µs per call for telemetry, 12 µs for the whole chain (mostly the deadline
+  timer and abort controller per attempt), against simulated call latencies of 120 to 380 ms.
+- **Read cache** (`platform/demo/cache.ts`, a browser emulation of the API's Redis cache):
+  search pages (60 s) and stay details (5 min) in the demo backend, behind the platform's
+  deadlines; a hit costs 30 ms of simulated latency instead of the full time. A reservation or
+  cancellation deletes the cached search pages whose dates overlap it, in this tab and, over a
+  BroadcastChannel, in the others (as an API would publish invalidations to every instance).
+  Availability is never cached.
+- **Fault injection**: settings in localStorage so every tab hears changes; the gate on every
+  page is one cached read; the injector is a separate chunk loaded only while a scenario is on.
+  Scenarios and their expected effects: [reliability-scenarios.md](reliability-scenarios.md).
+- **Degradation in the features**: stale search results with their age on a system failure
+  (`marketplace/search/last-good.ts`, memory plus sessionStorage); stay pages without reviews,
+  or browse-only without availability; booking timeouts reconciled with the same idempotency
+  key. Each recovers on the next successful request.
+- **Metrics**: both adapters expose `MetricsService`; `measured-browser` is summarised from
+  telemetry by `summariseRequests` in a lazy chunk; `measured-local-api` is rejected with
+  `UNAVAILABLE` until the API serves `GET /v1/metrics/reliability` (Phase 5).
+- **Maths and definitions**: [ADR 0006](adr/0006-slis-slos-error-budgets.md).
 
 ## Third-party request: room photos
 
