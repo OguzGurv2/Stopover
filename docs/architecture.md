@@ -160,8 +160,10 @@ flowchart LR
   z-test, SRM, power, guardrail and a fixed-horizon decision-readiness verdict.
 - **Simulator**: draws participant ids from its seed and assigns them with the real hash, emits
   `source: 'simulated'` events, and can inject lost exposures (SRM), duplicate deliveries and
-  crossovers. The dashboard recomputes a 21 000-visitor run (about 75 000 events) in roughly
-  150–300 ms, after the controls settle for 160 ms.
+  crossovers. A 21 000-visitor run (about 75 000 events) takes about 190–290 ms to simulate,
+  analyse and render in desktop Chrome on the development machine (measured-browser, six seeds;
+  slower devices take longer), so the dashboard recomputes once the controls have been still for
+  160 ms.
 - **Local mode** (_planned, Phase 5_): the API will store overrides and events in PostgreSQL;
   flags and analysis come from the same package.
 

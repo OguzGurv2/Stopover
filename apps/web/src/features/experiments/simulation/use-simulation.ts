@@ -9,9 +9,10 @@ import { runSimulation, type SimulatedRun, type SimulatorSettings } from './sett
 const SETTLE_MS = 160;
 
 /**
- * Runs the simulator for `settings`. A run of the default size takes roughly 150–300 ms on the
- * main thread, so while a slider moves the controls update at once and the run follows when the
- * value settles; the previous result stays on screen, marked as updating, in the meantime.
+ * Runs the simulator for `settings`. A run of the default size takes about 190–290 ms on the main
+ * thread in desktop Chrome (measured on the development machine), so while a slider moves the
+ * controls update at once and the run follows when the value settles; the previous result stays
+ * on screen, marked as updating, in the meantime.
  */
 export function useSimulation(
   definition: ExperimentDefinition,
