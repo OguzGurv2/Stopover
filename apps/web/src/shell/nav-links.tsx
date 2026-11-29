@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, cx } from '@stopover/ui';
+import { cx } from '@stopover/ui';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { routes } from '@/lib/routes';
@@ -12,6 +12,11 @@ const LINKS = [
     match: (p: string) => p === '/' || p.startsWith('/stays/'),
   },
   { href: routes.trips(), label: 'Trips', match: (p: string) => p.startsWith('/trips') },
+  {
+    href: routes.engineering(),
+    label: 'Engineering',
+    match: (p: string) => p.startsWith('/engineering'),
+  },
 ] as const;
 
 export function NavLinks() {
@@ -37,13 +42,6 @@ export function NavLinks() {
           </li>
         );
       })}
-      <li className="hidden sm:block">
-        {/* Reserved for the engineering dashboards (experiments, reliability). */}
-        <span className="inline-flex min-h-11 items-center gap-2 px-3 text-base text-slate">
-          Engineering
-          <Badge>Soon</Badge>
-        </span>
-      </li>
     </ul>
   );
 }

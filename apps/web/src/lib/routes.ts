@@ -48,6 +48,8 @@ export const routes = {
   book: (id: string, roomTypeId: string, params: StayParams) =>
     `/stays/${id}/book/${stayParams(params, { [BOOKING_PARAM.room]: roomTypeId })}`,
   trips: () => '/trips/',
+  engineering: () => '/engineering/',
+  experiments: () => '/engineering/experiments/',
 } as const;
 
 /** The configured base path (GitHub Pages project sites live under "/<repo>"). */
