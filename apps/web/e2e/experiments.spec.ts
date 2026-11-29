@@ -216,14 +216,18 @@ test.describe('search cards in A', () => {
   });
 });
 
-test('the engineering index links the experiments dashboard', async ({ page }) => {
+test('the engineering index links the experiments and reliability dashboards', async ({
+  page,
+}) => {
   await page.goto('./');
   await page
     .getByRole('navigation', { name: 'Main' })
     .getByRole('link', { name: 'Engineering' })
     .click();
   await expect(page.getByRole('heading', { level: 1, name: 'Engineering' })).toBeVisible();
-  await expect(page.getByText('Not built yet')).toBeVisible();
+  await page.getByRole('link', { name: 'Reliability' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Reliability' })).toBeVisible();
+  await page.goBack();
   await page.getByRole('link', { name: 'Experiments' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Search card design' })).toBeVisible();
 });
