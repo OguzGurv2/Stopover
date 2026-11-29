@@ -9,6 +9,18 @@ export { getParticipantId } from './participant';
 export { randomUuid } from './ids';
 export { isAbortError } from './abort';
 export { systemClock, type Clock } from './clock';
+export { useActiveFaults, useFaultConfig, saveFaultConfig, turnOffFaults } from './faults/hooks';
+export {
+  FAULT_PRESETS,
+  SCENARIO_LABELS,
+  DEFAULT_FAULT_SETTINGS,
+  applyPreset,
+  allOff,
+  type FaultConfig,
+  type FaultSettings,
+  type FaultPreset,
+  type TimeoutScope,
+} from './faults/config';
 export { CALL_POLICIES, type CallPolicy } from './operations';
 export { RETRY_DEFAULTS } from './resilience';
 export { SIMULATED_BASE_LATENCY_MS, SIMULATED_CACHE_HIT_LATENCY_MS } from './demo/latency';

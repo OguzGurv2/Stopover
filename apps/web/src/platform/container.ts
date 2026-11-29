@@ -2,6 +2,7 @@ import type { ServiceContainer } from '@stopover/contracts';
 import { newCallContext, withCallContext, type CallContext } from './call-context';
 import type { AppConfig } from './config';
 import { createDemoContainer, type DemoContainerOptions } from './demo';
+import { createFaultInterceptor } from './faults/interceptor';
 import { createHttpContainer } from './http';
 import { policyFor } from './operations';
 import { createResilienceInterceptor } from './resilience';
@@ -81,10 +82,16 @@ export function wrapContainer(
 /**
  * The production chain, outermost first:
  * 1. telemetry: times the call as the caller sees it, retries included;
- * 2. resilience: per-attempt deadlines and bounded retries.
+ * 2. resilience: per-attempt deadlines and bounded retries;
+ * 3. fault injection: innermost, so injected failures meet the same deadlines and retries as
+ *    real ones.
  */
 export function defaultInterceptors(telemetry: TelemetryRecorder): ServiceInterceptor[] {
-  return [createTelemetryInterceptor(telemetry), createResilienceInterceptor()];
+  return [
+    createTelemetryInterceptor(telemetry),
+    createResilienceInterceptor(),
+    createFaultInterceptor(),
+  ];
 }
 
 export interface CreatePlatformOptions {
