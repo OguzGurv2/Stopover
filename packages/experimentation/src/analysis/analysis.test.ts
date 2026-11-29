@@ -356,9 +356,11 @@ describe('analyseExperiment', () => {
     const analysis = analyseExperiment(running(), [], { source: 'demo-interaction' });
     expect(analysis.variants.every((v) => v.participants === 0)).toBe(true);
     expect(analysis.readiness.decisionReady).toBe(false);
-    expect(analysis.readiness.reasons).toContain(
+    expect(analysis.readiness.reasons).toEqual([
+      'Planned sample not reached: A has 0 of 10,317, B has 0 of 10,317. Results before then are not decision-ready, however small the p-value.',
       'The sample ratio could not be checked: no participants yet.',
-    );
+      'The primary test is undefined: an arm has no participants.',
+    ]);
     expect(analysis.plan.achievedPower).toMatchObject({ defined: false });
   });
 

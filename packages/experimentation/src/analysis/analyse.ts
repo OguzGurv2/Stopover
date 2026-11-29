@@ -425,10 +425,12 @@ function assessReadiness(
   }
   for (const comparison of primary) {
     if (!comparison.test.defined) {
+      // No test at all: whether its approximation would hold is moot.
       reasons.push(`The primary test is undefined: ${comparison.test.reason}.`);
-    }
-    for (const issue of comparison.validityIssues) {
-      reasons.push(`Normal approximation not valid: ${issue.message}.`);
+    } else {
+      for (const issue of comparison.validityIssues) {
+        reasons.push(`Normal approximation not valid: ${issue.message}.`);
+      }
     }
     if (comparison.intervalAgreesWithTest === false) {
       warnings.push(
