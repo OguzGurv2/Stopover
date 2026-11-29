@@ -78,7 +78,7 @@ describe('formatting', () => {
     expect(duration(0)).toBe('0 s');
     expect(burn(13.44)).toBe('13×');
     expect(burn(0.933)).toBe('0.93×');
-    expect(burn(null)).toBe('no traffic');
+    expect(burn(null)).toBe('no data');
   });
 });
 

@@ -86,7 +86,7 @@ function MeasuredCharts({
         </p>
       ) : (
         <div className="grid gap-8 xl:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <h4 className="text-base font-semibold text-ink">Latency of good requests</h4>
             <p className="mb-2 text-sm text-slate">Nearest-rank percentiles per bucket.</p>
             <TimeChart
@@ -108,7 +108,7 @@ function MeasuredCharts({
               tableCaption={`${SERVICE_LABEL[service]} latency percentiles per bucket`}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <h4 className="text-base font-semibold text-ink">Error rate</h4>
             <p className="mb-2 text-sm text-slate">
               Bad requests (unavailable, internal, timeout) as a share of valid ones.
@@ -172,7 +172,7 @@ export function MeasuredView({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-8">
-      <div className="space-y-5">
+      <div className="min-w-0 space-y-5">
         <ScenarioControls />
         <WorkloadPanel onTick={onRefresh} />
       </div>

@@ -46,9 +46,9 @@ export function duration(milliseconds: number): string {
   return parts.filter(Boolean).join(' ');
 }
 
-/** "14.4×", "0.93×", "no traffic". */
+/** "14.4×", "0.93×"; "no data" when the window held no qualifying requests. */
 export function burn(rate: number | null): string {
-  if (rate === null) return 'no traffic';
+  if (rate === null) return 'no data';
   if (rate === 0) return '0×';
   if (rate < 10) return `${rate.toFixed(rate < 1 ? 2 : 1)}×`;
   return `${Math.round(rate)}×`;

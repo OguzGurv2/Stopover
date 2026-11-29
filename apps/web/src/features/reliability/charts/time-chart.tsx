@@ -56,7 +56,7 @@ export function TimeChart({
   summary: string;
   tableCaption: string;
 }) {
-  const [ref, width] = useElementWidth<HTMLDivElement>(640);
+  const [ref, width] = useElementWidth<HTMLDivElement>(320);
   const [active, setActive] = useState<number | null>(null);
   const sliderId = useId();
   const [from, to] = domain;
@@ -105,7 +105,7 @@ export function TimeChart({
     : 0;
 
   return (
-    <figure>
+    <figure className="min-w-0">
       {series.length > 1 ? (
         <ul className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate" aria-hidden="true">
           {series.map((s) => (

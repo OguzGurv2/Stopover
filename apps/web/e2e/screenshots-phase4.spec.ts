@@ -40,7 +40,7 @@ for (const width of WIDTHS) {
     await expect(page.getByRole('link', { name: 'Reliability' })).toBeVisible();
 
     await page.goto('./engineering/reliability/');
-    await expect(page.getByText(/Measured in this browser/).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Workload' })).toBeVisible();
     await runWorkload(page, 240, 24);
     await expect(page.getByText(/All four objectives met|objectives met/)).toBeVisible();
     await shot(page, '20-reliability-healthy', width);

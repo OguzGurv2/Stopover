@@ -104,16 +104,18 @@ JavaScript.
 
 ## Bundles
 
-Measured from `next build` (`.next/diagnostics/route-bundle-stats.json`, gzip level 9):
+Measured from `next build` (`.next/diagnostics/route-bundle-stats.json`, every first-load chunk
+gzipped at level 9). Phase 3 figures re-measured from the Phase 3 commit with the same method.
 
-| Route                       | First-load JS (raw) | gzip   | Phase 2 gzip |
-| --------------------------- | ------------------- | ------ | ------------ |
-| `/`                         | 685 KB              | 207 KB | 205 KB       |
-| `/stays/[id]/`              | 675 KB              | 203 KB | 203 KB       |
-| `/trips/`                   | 659 KB              | 199 KB | 200 KB       |
-| `/engineering/experiments/` | 687 KB              | 207 KB | (new)        |
-| `/engineering/`             | 586 KB              | 175 KB | (new)        |
-| `/_not-found`               | 586 KB              | 175 KB | 174 KB       |
+| Route                       | First-load JS (raw) | gzip   | Phase 3 gzip | Change  |
+| --------------------------- | ------------------- | ------ | ------------ | ------- |
+| `/`                         | 712 KB              | 215 KB | 212 KB       | +3.5 KB |
+| `/stays/[id]/`              | 697 KB              | 211 KB | 208 KB       | +3.3 KB |
+| `/stays/[id]/book/`         | 691 KB              | 208 KB | 205 KB       | +3.4 KB |
+| `/trips/`                   | 683 KB              | 206 KB | 203 KB       | +2.9 KB |
+| `/engineering/experiments/` | 712 KB              | 215 KB | 212 KB       | +2.9 KB |
+| `/engineering/reliability/` | 697 KB              | 210 KB | (new)        |         |
+| `/engineering/`             | 608 KB              | 182 KB | 179 KB       | +2.9 KB |
 
 About 130 KB gzip of every route is React and the Next.js runtime, and 32 KB is zod (the contracts
 define their types as zod schemas, and the UI uses contract helpers). The rest is route code,
@@ -126,6 +128,16 @@ analysis, statistics, simulator and charts load only with `/engineering/experime
 changes keep it that way: the web package declares itself free of import side effects apart
 from CSS (`"sideEffects": ["*.css"]`), so routes that import the platform barrel without using
 flags drop the flag code, and the flag config does not import the experiment definitions.
+
+Phase 4 adds 2.9 KB gzip to every route: the telemetry interceptor and its memory ring, the
+deadline and retry interceptor, the fault-injection gate (one cached localStorage read), the
+per-call context and call policies, the demo's read cache, and the banner gate. Marketplace
+routes add 0.4 to 0.6 KB more for their degraded states (stale results with their age, reviews
+and availability notices, the unanswered-booking state). That is over the 3 KB aimed for on `/`
+and the stay page by about half a kilobyte. What stays out of every page: the reliability zod
+schemas (plain constants live in `reliability-constants.ts` and `fault-scenarios.ts`), the
+fault injector and its configuration, the banner itself, the metrics service and
+`summariseRequests`, the IndexedDB telemetry store and the dashboard.
 
 ## Experimentation (Phase 3)
 

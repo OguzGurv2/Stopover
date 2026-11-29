@@ -40,7 +40,7 @@ export function BurnDownChart({
   alerts: readonly AlertLogEntry[];
   summary: string;
 }) {
-  const [ref, width] = useElementWidth<HTMLDivElement>(720);
+  const [ref, width] = useElementWidth<HTMLDivElement>(320);
   const [active, setActive] = useState<number | null>(null);
   const sliderId = useId();
   const plotWidth = Math.max(160, width - MARGIN.left - MARGIN.right);
@@ -78,7 +78,7 @@ export function BurnDownChart({
   ];
 
   return (
-    <figure>
+    <figure className="min-w-0">
       <ul className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate" aria-hidden="true">
         <li className="flex items-center gap-2">
           <span className="h-0.5 w-4 rounded-full bg-ink" /> Budget left

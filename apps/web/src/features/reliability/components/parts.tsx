@@ -8,7 +8,7 @@ import { SOURCE_TOKEN } from '../copy';
  * dashboard's look; the two features do not import each other's internals.
  */
 export function SourceTag({ source }: { source: MetricSource }) {
-  return <Badge className="tabular">{SOURCE_TOKEN[source]}</Badge>;
+  return <Badge className="whitespace-nowrap">{SOURCE_TOKEN[source]}</Badge>;
 }
 
 export function Panel({

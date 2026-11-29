@@ -69,7 +69,7 @@ export function SloGrid({
               <h3 id={`slo-${service}-${source}`} className="display-tight text-2xl text-ink">
                 {SERVICE_LABEL[service]} objectives
               </h3>
-              <div className="flex items-center gap-2 text-sm text-slate">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate">
                 <span>
                   Over {duration(frame.windowMs)}
                   {serviceViews[1] ? `, latency threshold ${ms(serviceViews[1].thresholdMs)}` : ''}
