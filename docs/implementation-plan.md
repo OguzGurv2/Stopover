@@ -124,3 +124,14 @@ cancellation, cache invalidation and API timing.
 See [ADR 0004](adr/0004-transactional-reservations.md),
 [ADR 0005](adr/0005-versioned-redis-read-cache.md) and the
 [verification and workload instructions](benchmarks/README.md).
+
+## Phase 6 status
+
+GitHub Actions checks lint, types and unit tests, then builds and tests the demo under the
+repository’s Pages path. A separate job starts Postgres and Redis, seeds the catalog, runs HTTP integration tests
+and exercises reservations and reliability measurements in a local-mode browser build. Both
+browser suites retain traces on failure.
+
+The [project README](../README.md) documents both modes and the engineering dashboards. The
+[benchmark write-up](benchmarks/README.md) records the workload, results and limits. The manual
+Pages workflow publishes the static demo export when GitHub Actions is selected as the Pages source.
