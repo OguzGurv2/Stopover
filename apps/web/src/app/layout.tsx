@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { PlatformProvider } from '@/platform';
+import { FaultBannerGate } from '@/shell/fault-banner-gate';
 import { SiteFooter } from '@/shell/site-footer';
 import { SiteHeader } from '@/shell/site-header';
 import './globals.css';
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <PlatformProvider>
           <SiteHeader />
+          <FaultBannerGate />
           <main id="main" className="flex-1">
             {children}
           </main>

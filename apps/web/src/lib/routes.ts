@@ -50,6 +50,7 @@ export const routes = {
   trips: () => '/trips/',
   engineering: () => '/engineering/',
   experiments: () => '/engineering/experiments/',
+  reliability: () => '/engineering/reliability/',
 } as const;
 
 /** The configured base path (GitHub Pages project sites live under "/<repo>"). */
