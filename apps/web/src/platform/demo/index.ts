@@ -10,7 +10,6 @@ import {
 import { callContextOf } from '../call-context';
 import { systemClock, type Clock } from '../clock';
 import { randomUuid } from '../ids';
-import { createBrowserMetrics } from '../metrics';
 import { createTelemetryRecorder, type TelemetryRecorder } from '../telemetry/recorder';
 import { CACHE_CHANNEL, CACHE_TTL_MS, createReadCache, type ReadCache } from './cache';
 import { createSimulatedLatency, type DemoOperation, type LatencyModel } from './latency';
@@ -169,18 +168,20 @@ export function createDemoContainer(
     return experiments;
   };
 
-  const metrics = createBrowserMetrics({
-    telemetry: options.telemetry ?? createTelemetryRecorder({ openStore: null }),
-    localApiUnavailable:
-      'Measurements from the local API are available in local mode (NEXT_PUBLIC_STOPOVER_MODE=local), which this public demo does not use.',
-  });
+  // Only the reliability dashboard reads metrics, so their code loads on its first call.
+  const telemetry = options.telemetry ?? createTelemetryRecorder({ openStore: null });
+  const metrics = memoRetry(() =>
+    import('../metrics')
+      .then((module) => module.createBrowserMetrics({ telemetry }))
+      .catch(chunkUnavailable('the reliability metrics')),
+  );
 
   const targets: { [S in keyof ServiceContainer]: () => Promise<ServiceContainer[S]> } = {
     marketplace: async () => (await services()).marketplace,
     reservations: async () => (await services()).reservations,
     events: async () => (await services()).events,
     experiments: experimentService,
-    metrics: () => Promise.resolve(metrics),
+    metrics,
   };
 
   const cache = options.cache === false ? null : (options.cache ?? createReadCache());

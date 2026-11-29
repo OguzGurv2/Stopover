@@ -1,20 +1,9 @@
 'use client';
 
-import type { FaultScenario } from '@stopover/contracts';
 import { useMemo, useSyncExternalStore } from 'react';
 import { allOff, parseFaultConfig, serialiseFaultConfig, type FaultConfig } from './config';
-import { activeScenarios, faultsRaw, subscribeFaults, writeFaultsRaw } from './state';
-
-const NONE: FaultScenario[] = [];
-
-/** Scenarios switched on in this browser; updates when any tab changes them. */
-export function useActiveFaults(): FaultScenario[] {
-  return useSyncExternalStore(
-    subscribeFaults,
-    () => activeScenarios(),
-    () => NONE,
-  );
-}
+import { faultsRaw, subscribeFaults } from './state';
+import { writeFaultsRaw } from './write';
 
 /** The full configuration, for the dashboard's controls. */
 export function useFaultConfig(): FaultConfig {

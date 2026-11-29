@@ -5,9 +5,8 @@ import {
   MEASURED_OPERATIONS,
   OPERATION_SERVICE,
   RELIABILITY_SERVICES,
-  reliabilitySnapshotQuerySchema,
-  requestRecordSchema,
-} from './reliability.js';
+} from './reliability-constants.js';
+import { reliabilitySnapshotQuerySchema, requestRecordSchema } from './reliability.js';
 
 const record = {
   id: 'lq1x2c3-1-ab',

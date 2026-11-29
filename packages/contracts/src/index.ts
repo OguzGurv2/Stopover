@@ -8,6 +8,8 @@ export * from './reservations.js';
 export * from './errors.js';
 export * from './events.js';
 export * from './experiments.js';
+export * from './fault-scenarios.js';
+export * from './reliability-constants.js';
 export * from './reliability.js';
 export * from './health.js';
 export * from './http.js';

@@ -1,73 +1,22 @@
 import { z } from 'zod';
 import { errorCodeSchema } from './errors.js';
+import { FAULT_SCENARIOS } from './fault-scenarios.js';
+import {
+  CACHE_STATUSES,
+  MEASURED_OPERATIONS,
+  METRIC_SOURCES,
+  PERCENTILE_METHODS,
+  RELIABILITY_SERVICES,
+  REQUEST_OUTCOMES,
+} from './reliability-constants.js';
 
-/**
- * Where a reliability number came from. Never mixed in one figure:
- * - `measured-browser`: timed in this browser around calls to whatever backend the build uses
- *   (in the demo, the in-browser simulated backend, so these are not service benchmarks)
- * - `measured-local-api`: timed by the local NestJS API itself (Phase 5)
- * - `simulated`: produced by the seeded history generator, not measured at all
- */
-export const METRIC_SOURCES = ['measured-browser', 'measured-local-api', 'simulated'] as const;
+/** Schemas for the reliability vocabulary in `reliability-constants.ts` and `fault-scenarios.ts`. */
 export const metricSourceSchema = z.enum(METRIC_SOURCES);
-export type MetricSource = z.infer<typeof metricSourceSchema>;
-
-/** The services the reliability dashboard reports on. */
-export const RELIABILITY_SERVICES = [
-  'search',
-  'stay-details',
-  'availability',
-  'reservations',
-] as const;
 export const reliabilityServiceSchema = z.enum(RELIABILITY_SERVICES);
-export type ReliabilityService = z.infer<typeof reliabilityServiceSchema>;
-
-/** Service calls that are measured, named after the contract methods. */
-export const MEASURED_OPERATIONS = [
-  'searchStays',
-  'getStay',
-  'checkAvailability',
-  'createReservation',
-  'cancelReservation',
-  'listReservations',
-] as const;
 export const measuredOperationSchema = z.enum(MEASURED_OPERATIONS);
-export type MeasuredOperation = z.infer<typeof measuredOperationSchema>;
-
-export const OPERATION_SERVICE: Readonly<Record<MeasuredOperation, ReliabilityService>> = {
-  searchStays: 'search',
-  getStay: 'stay-details',
-  checkAvailability: 'availability',
-  createReservation: 'reservations',
-  cancelReservation: 'reservations',
-  listReservations: 'reservations',
-};
-
-/**
- * Failure scenarios that can be switched on for this browser (fault injection). A request record
- * lists the ones that were active while it ran, so injected failures are never mistaken for
- * organic ones.
- */
-export const FAULT_SCENARIOS = [
-  'latency',
-  'cache-miss',
-  'outage',
-  'partial',
-  'timeout',
-  'conflict',
-] as const;
 export const faultScenarioSchema = z.enum(FAULT_SCENARIOS);
-export type FaultScenario = z.infer<typeof faultScenarioSchema>;
-
-/** `ok`: resolved. `error`: rejected with a `ServiceError`. `aborted`: cancelled by the caller. */
-export const REQUEST_OUTCOMES = ['ok', 'error', 'aborted'] as const;
 export const requestOutcomeSchema = z.enum(REQUEST_OUTCOMES);
-export type RequestOutcome = z.infer<typeof requestOutcomeSchema>;
-
-/** `bypass`: the cache was skipped on purpose (the forced cache-miss scenario). */
-export const CACHE_STATUSES = ['hit', 'miss', 'bypass'] as const;
 export const cacheStatusSchema = z.enum(CACHE_STATUSES);
-export type CacheStatus = z.infer<typeof cacheStatusSchema>;
 
 /**
  * One measured call as the caller experienced it. Retries happen inside a call: `attempts`
@@ -149,10 +98,6 @@ export const serviceSnapshotSchema = z.strictObject({
 });
 export type ServiceSnapshot = z.infer<typeof serviceSnapshotSchema>;
 
-/** How percentiles are computed from a sample (`@stopover/domain` `percentile`). */
-export const PERCENTILE_METHODS = ['nearest-rank', 'linear'] as const;
-export type PercentileMethod = (typeof PERCENTILE_METHODS)[number];
-
 /**
  * Where a snapshot's percentiles come from: computed from measured durations, or (simulated
  * history only) read off the latency model's quantiles, which no request ever had.
@@ -186,42 +131,3 @@ export const reliabilitySnapshotQuerySchema = z
   })
   .refine((q) => q.from < q.to, { message: '`from` must be before `to`', path: ['from'] });
 export type ReliabilitySnapshotQuery = z.infer<typeof reliabilitySnapshotQuerySchema>;
-
-/**
- * The latency SLI's threshold per service. Stay details and availability have an SLI but no
- * objective: they are measured and shown, nothing is promised.
- */
-export const LATENCY_THRESHOLD_MS: Readonly<Record<ReliabilityService, number>> = {
-  search: 400,
-  'stay-details': 400,
-  availability: 400,
-  reservations: 1_000,
-};
-
-export interface SloDefinition {
-  service: ReliabilityService;
-  /** Share of valid requests that must be good. */
-  availabilityTarget: number;
-  /** Share of good requests that must finish within `latencyThresholdMs`. */
-  latencyTarget: number;
-  latencyThresholdMs: number;
-  windowDays: number;
-}
-
-/** The example objectives the owner approved; target and window are editable on the dashboard. */
-export const DEFAULT_SLOS: readonly SloDefinition[] = [
-  {
-    service: 'search',
-    availabilityTarget: 0.995,
-    latencyTarget: 0.95,
-    latencyThresholdMs: LATENCY_THRESHOLD_MS.search,
-    windowDays: 28,
-  },
-  {
-    service: 'reservations',
-    availabilityTarget: 0.999,
-    latencyTarget: 0.99,
-    latencyThresholdMs: LATENCY_THRESHOLD_MS.reservations,
-    windowDays: 28,
-  },
-];

@@ -4,12 +4,12 @@ import type { ServiceInterceptor } from '../container';
 import { policyFor } from '../operations';
 import type { TelemetryRecorder } from './recorder';
 
-let sequence = 0;
-
-/** Sortable by start time across tabs: base-36 epoch ms, then a counter and a random tail. */
+/**
+ * Sortable by start time across tabs (base-36 epoch ms is 8 characters until 2059), then a
+ * random tail so two calls in the same millisecond never collide.
+ */
 function recordId(startedAt: number): string {
-  sequence = (sequence + 1) % 1_679_616; // 36^4
-  return `${startedAt.toString(36).padStart(9, '0')}-${sequence.toString(36).padStart(4, '0')}-${Math.random().toString(36).slice(2, 8)}`;
+  return `${startedAt.toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 /**

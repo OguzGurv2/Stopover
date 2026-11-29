@@ -9,7 +9,8 @@ export { getParticipantId } from './participant';
 export { randomUuid } from './ids';
 export { isAbortError } from './abort';
 export { systemClock, type Clock } from './clock';
-export { useActiveFaults, useFaultConfig, saveFaultConfig, turnOffFaults } from './faults/hooks';
+export { useActiveFaults } from './faults/active';
+export { useFaultConfig, saveFaultConfig, turnOffFaults } from './faults/hooks';
 export {
   FAULT_PRESETS,
   SCENARIO_LABELS,

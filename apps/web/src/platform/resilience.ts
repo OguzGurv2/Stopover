@@ -30,10 +30,6 @@ export function backoffDelayMs(
   return random() * Math.min(maxDelayMs, baseDelayMs * 2 ** retry);
 }
 
-function seconds(ms: number): string {
-  return `${(ms / 1000).toLocaleString('en-GB', { maximumFractionDigits: 1 })} seconds`;
-}
-
 /**
  * Deadlines and bounded retries for the measured calls (see `operations.ts`):
  *
@@ -91,7 +87,7 @@ function attemptWithDeadline(
   run: (signal: AbortSignal) => Promise<unknown>,
 ): Promise<unknown> {
   const controller = new AbortController();
-  const timeout = new ServiceError('TIMEOUT', `No answer within ${seconds(limit)}.`, {
+  const timeout = new ServiceError('TIMEOUT', `No answer within ${limit / 1000} seconds.`, {
     details: { operation: policy.operation, timeoutMs: limit },
   });
   return new Promise((resolve, reject) => {

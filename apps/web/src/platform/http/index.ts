@@ -1,5 +1,4 @@
-import { ServiceError, type ServiceContainer } from '@stopover/contracts';
-import { createBrowserMetrics } from '../metrics';
+import { ServiceError, type MetricsService, type ServiceContainer } from '@stopover/contracts';
 import { createTelemetryRecorder, type TelemetryRecorder } from '../telemetry/recorder';
 
 /**
@@ -40,9 +39,17 @@ export function createHttpContainer(
       getExperimentStatus: notImplemented,
       setExperimentStatus: notImplemented,
     },
-    metrics: createBrowserMetrics({
-      telemetry,
-      localApiUnavailable: `Measurements from the local API are not implemented yet (configured API: ${apiUrl}).`,
-    }),
+    metrics: lazyMetrics(telemetry, apiUrl),
+  };
+}
+
+/** Browser metrics, loaded on first use (only the reliability dashboard asks). */
+function lazyMetrics(telemetry: TelemetryRecorder, apiUrl: string): MetricsService {
+  const load = () =>
+    import('../metrics').then((module) => module.createBrowserMetrics({ telemetry, apiUrl }));
+  return {
+    getReliabilitySnapshot: async (query, options) =>
+      (await load()).getReliabilitySnapshot(query, options),
+    clearMeasurements: async (query, options) => (await load()).clearMeasurements(query, options),
   };
 }

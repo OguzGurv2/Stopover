@@ -201,8 +201,8 @@ export function Results({
             ) : null
           }
         >
-          Live search is failing, so these are the last results this tab received for this search.
-          Prices and availability may have changed since; both are checked again before you reserve.
+          Live search is failing, so these are the last results this tab received. Prices and
+          availability are checked again before you reserve.
         </InlineMessage>
       ) : null}
 

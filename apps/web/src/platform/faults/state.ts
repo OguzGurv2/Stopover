@@ -66,15 +66,9 @@ export function subscribeFaults(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** Stores the configuration (or removes it) and tells this tab; other tabs hear `storage`. */
-export function writeFaultsRaw(value: string | null): void {
+/** Tells this tab about a value just written (see `writeFaultsRaw` in `write.ts`). */
+export function adoptFaultsRaw(value: string | null): void {
   ensureListening();
-  try {
-    if (value === null) window.localStorage.removeItem(FAULTS_STORAGE_KEY);
-    else window.localStorage.setItem(FAULTS_STORAGE_KEY, value);
-  } catch {
-    // Storage blocked: the change still applies to this tab.
-  }
   raw = value;
   notify();
 }

@@ -69,9 +69,9 @@ export function createTelemetryRecorder({
     return writing;
   };
 
-  if (typeof window !== 'undefined' && openStore) {
-    // Keep what was measured when the tab goes to the background or closes.
-    window.addEventListener('pagehide', () => void flush());
+  if (typeof document !== 'undefined' && openStore) {
+    // Keep what was measured when the tab goes to the background or closes (closing a tab
+    // makes it hidden first).
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') void flush();
     });
