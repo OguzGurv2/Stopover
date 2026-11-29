@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   experimentDefinitionSchema,
+  featureFlagSchema,
   productEventSchema,
   type ExperimentDefinition,
 } from './index.js';
@@ -21,7 +22,18 @@ const experiment: ExperimentDefinition = {
       isControl: false,
     },
   ],
-  primaryMetric: 'reservation_created',
+  metrics: {
+    primary: 'reservation-conversion',
+    secondary: ['stay-view-clickthrough'],
+    guardrails: [{ metric: 'cancellation-rate', maxIncrease: 0.02 }],
+  },
+  plan: {
+    baselineRate: 0.04,
+    minimumDetectableEffect: 0.008,
+    alpha: 0.05,
+    power: 0.8,
+    sampleSizePerVariant: 10_000,
+  },
   salt: 'search-card-design-v1',
   startedAt: null,
   stoppedAt: null,
@@ -51,6 +63,40 @@ describe('experimentDefinitionSchema', () => {
       variants: experiment.variants.map((v) => ({ ...v, key: 'same' })),
     };
     expect(experimentDefinitionSchema.safeParse(dupKeys).success).toBe(false);
+  });
+
+  it('rejects a plan whose target rate would reach 100 %', () => {
+    const bad = {
+      ...experiment,
+      plan: { ...experiment.plan, baselineRate: 0.95, minimumDetectableEffect: 0.05 },
+    };
+    expect(experimentDefinitionSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe('featureFlagSchema', () => {
+  const flag = {
+    key: 'search-card',
+    description: 'Search result card design',
+    values: ['standard', 'total-first'],
+    defaultValue: 'standard',
+    experiment: {
+      key: 'search-card-design',
+      values: { control: 'standard', treatment: 'total-first' },
+    },
+  };
+
+  it('accepts a flag backed by an experiment', () => {
+    expect(featureFlagSchema.safeParse(flag).success).toBe(true);
+  });
+
+  it('rejects a default or mapped value the flag does not declare', () => {
+    expect(featureFlagSchema.safeParse({ ...flag, defaultValue: 'compact' }).success).toBe(false);
+    const unknownValue = {
+      ...flag,
+      experiment: { ...flag.experiment, values: { control: 'standard', treatment: 'compact' } },
+    };
+    expect(featureFlagSchema.safeParse(unknownValue).success).toBe(false);
   });
 });
 
