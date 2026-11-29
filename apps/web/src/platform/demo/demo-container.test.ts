@@ -1,6 +1,7 @@
 import {
   DEFAULT_SEARCH_QUERY,
   priceChangedDetailsSchema,
+  reliabilitySnapshotSchema,
   reservationSchema,
   searchResultPageSchema,
   ServiceError,
@@ -15,6 +16,8 @@ import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixedClock } from '../clock';
 import { createPlatform, wrapContainer, type ServiceCall } from '../container';
+import { createTelemetryRecorder } from '../telemetry/recorder';
+import { createReadCache } from './cache';
 import { createDemoContainer } from './index';
 import { noLatency } from './latency';
 import { createMemoryStore, openDemoStore, openIndexedDbStore, type DemoStore } from './store';
@@ -356,5 +359,157 @@ describe('IndexedDB store', () => {
     // @ts-expect-error simulate a browser without IndexedDB
     delete globalThis.indexedDB;
     expect((await openDemoStore()).kind).toBe('memory');
+  });
+});
+
+describe('emulated read cache', () => {
+  const query = (destination: string, checkIn?: string, checkOut?: string) => ({
+    ...DEFAULT_SEARCH_QUERY,
+    destination,
+    ...(checkIn && checkOut ? { checkIn, checkOut } : {}),
+  });
+
+  /** Reports the cache status the demo backend sets on each call. */
+  function observed(services: ReturnType<typeof demo>) {
+    const statuses: (string | undefined)[] = [];
+    const wrapped = wrapContainer(services, [
+      async (call: ServiceCall, proceed) => {
+        const result = await proceed();
+        statuses.push(call.context.cache);
+        return result;
+      },
+    ]);
+    return { wrapped, statuses };
+  }
+
+  it('answers a repeated search and stay lookup from the cache', async () => {
+    const { wrapped, statuses } = observed(demo());
+    await wrapped.marketplace.searchStays(query('lisbon'));
+    await wrapped.marketplace.searchStays(query('lisbon'));
+    await wrapped.marketplace.getStay('lis-003');
+    await wrapped.marketplace.getStay('lis-003');
+    expect(statuses).toEqual(['miss', 'hit', 'miss', 'hit']);
+  });
+
+  it('never caches availability', async () => {
+    const { wrapped, statuses } = observed(demo());
+    const request = {
+      accommodationId: single.room.accommodationId,
+      checkIn: single.checkIn,
+      checkOut: single.checkOut,
+      guests: 2,
+    };
+    await wrapped.marketplace.checkAvailability(request);
+    await wrapped.marketplace.checkAvailability(request);
+    expect(statuses).toEqual([undefined, undefined]);
+  });
+
+  it('expires entries after their TTL', async () => {
+    let now = 0;
+    const cache = createReadCache({ now: () => now });
+    const { wrapped, statuses } = observed(demo(createMemoryStore(), { cache }));
+    await wrapped.marketplace.searchStays(query('lisbon'));
+    now += 59_000;
+    await wrapped.marketplace.searchStays(query('lisbon'));
+    now += 2_000;
+    await wrapped.marketplace.searchStays(query('lisbon'));
+    expect(statuses).toEqual(['miss', 'hit', 'miss']);
+  });
+
+  it('invalidates search pages whose dates overlap a new reservation, and only those', async () => {
+    const cache = createReadCache();
+    const services = demo(createMemoryStore(), { cache });
+    const { wrapped, statuses } = observed(services);
+    const accommodation = catalog.accommodations.find((a) => a.id === single.room.accommodationId)!;
+    const city = catalog.destinations.find((d) => d.id === accommodation.destinationId)!.name;
+    const overlapping = query(city, single.checkIn, single.checkOut);
+    const later = query(city, addDays(single.checkIn, 3), addDays(single.checkIn, 5));
+    const undated = query(city);
+    for (const q of [overlapping, later, undated]) await wrapped.marketplace.searchStays(q);
+
+    await services.reservations.createReservation(bookingInput(), {
+      idempotencyKey: 'cache-key-1',
+    });
+    statuses.length = 0;
+    for (const q of [overlapping, later, undated]) await wrapped.marketplace.searchStays(q);
+    expect(statuses).toEqual(['miss', 'hit', 'hit']);
+  });
+
+  it('broadcasts invalidations to the other tabs', async () => {
+    const otherTab = createReadCache();
+    const other = demo(createMemoryStore(), { cache: otherTab });
+    const { wrapped, statuses } = observed(other);
+    const dated = query('', single.checkIn, single.checkOut);
+    await wrapped.marketplace.searchStays(dated);
+    expect(otherTab.size).toBe(1);
+    await demo().reservations.createReservation(bookingInput(), { idempotencyKey: 'tab-key-1' });
+    await vi.waitFor(() => expect(otherTab.size).toBe(0));
+    await wrapped.marketplace.searchStays(dated);
+    expect(statuses).toEqual(['miss', 'miss']);
+  });
+
+  it('serves a hit faster than a miss (simulated latencies)', async () => {
+    const latency = vi.fn((_op: string, cached?: boolean) => (cached ? 1 : 30));
+    const services = demo(createMemoryStore(), { latency });
+    await services.marketplace.searchStays(query('rome'));
+    await services.marketplace.searchStays(query('rome'));
+    expect(latency.mock.calls.map((c) => c[1])).toEqual([false, true]);
+  });
+});
+
+describe('demo metrics', () => {
+  it('summarises browser telemetry and refuses the local API source', async () => {
+    const telemetry = createTelemetryRecorder({ openStore: null });
+    const services = createPlatform(
+      { mode: 'demo', apiUrl: 'http://localhost:4000' },
+      {
+        telemetry,
+        demo: { clock, latency: noLatency, openStore: () => Promise.resolve(createMemoryStore()) },
+      },
+    ).services;
+    await services.marketplace.searchStays(DEFAULT_SEARCH_QUERY);
+    await services.marketplace.getStay('nope-000').catch(() => undefined);
+    const now = Date.now();
+    const snapshot = await services.metrics.getReliabilitySnapshot({
+      source: 'measured-browser',
+      from: now - 60_000,
+      to: now + 1,
+      bucketMs: 5_000,
+    });
+    expect(reliabilitySnapshotSchema.parse(snapshot)).toEqual(snapshot);
+    const totals = (s: string) => snapshot.services.find((x) => x.service === s)!.totals;
+    expect(totals('search')).toMatchObject({ requests: 1, good: 1, cacheMisses: 1 });
+    expect(totals('stay-details')).toMatchObject({
+      requests: 1,
+      good: 1,
+      errorsByCode: { NOT_FOUND: 1 },
+    });
+
+    const error = await rejectionOf(
+      services.metrics.getReliabilitySnapshot({
+        source: 'measured-local-api',
+        from: 0,
+        to: 1,
+        bucketMs: 5_000,
+      }),
+    );
+    expect(error.code).toBe('UNAVAILABLE');
+    expect(error.message).toMatch(/local mode/);
+
+    await services.metrics.clearMeasurements({ source: 'measured-browser' });
+    expect(await telemetry.list()).toEqual([]);
+  });
+
+  it('rejects an invalid snapshot query', async () => {
+    const services = demo();
+    const error = await rejectionOf(
+      services.metrics.getReliabilitySnapshot({
+        source: 'measured-browser',
+        from: 5,
+        to: 1,
+        bucketMs: 5_000,
+      }),
+    );
+    expect(error.code).toBe('VALIDATION_FAILED');
   });
 });

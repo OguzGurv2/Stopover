@@ -7,6 +7,7 @@ import type {
   SetExperimentStatusInput,
 } from './experiments.js';
 import type { CallOptions } from './primitives.js';
+import type { ReliabilitySnapshot, ReliabilitySnapshotQuery } from './reliability.js';
 import type {
   CancelReservationInput,
   CreateReservationInput,
@@ -67,12 +68,31 @@ export interface ExperimentService {
   ): Promise<ExperimentStatusInfo>;
 }
 
+/**
+ * Reliability metrics for the dashboard, read through the same contract in both modes. The
+ * demo serves `measured-browser` from this browser's telemetry and rejects
+ * `measured-local-api` with `UNAVAILABLE`; local mode adds `measured-local-api` from the API.
+ */
+export interface MetricsService {
+  /** `VALIDATION_FAILED` on a bad query, `UNAVAILABLE` for a source this build cannot serve. */
+  getReliabilitySnapshot(
+    query: ReliabilitySnapshotQuery,
+    options?: CallOptions,
+  ): Promise<ReliabilitySnapshot>;
+  /** Deletes the measurements of one source that this client may delete (its own). */
+  clearMeasurements(
+    query: Pick<ReliabilitySnapshotQuery, 'source'>,
+    options?: CallOptions,
+  ): Promise<void>;
+}
+
 /** What the web app's service context provides. One implementation per mode. */
 export interface ServiceContainer {
   marketplace: MarketplaceService;
   reservations: ReservationService;
   events: EventService;
   experiments: ExperimentService;
+  metrics: MetricsService;
 }
 
 export const APP_MODES = ['demo', 'local'] as const;

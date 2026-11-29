@@ -9,3 +9,7 @@ export { getParticipantId } from './participant';
 export { randomUuid } from './ids';
 export { isAbortError } from './abort';
 export { systemClock, type Clock } from './clock';
+export { CALL_POLICIES, type CallPolicy } from './operations';
+export { RETRY_DEFAULTS } from './resilience';
+export { SIMULATED_BASE_LATENCY_MS, SIMULATED_CACHE_HIT_LATENCY_MS } from './demo/latency';
+export { CACHE_TTL_MS } from './demo/cache';

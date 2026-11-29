@@ -16,7 +16,8 @@ export type DemoOperation =
   | 'listReservations'
   | 'track'
   | 'listEvents'
-  | 'experiments';
+  | 'experiments'
+  | 'metrics';
 
 export const SIMULATED_BASE_LATENCY_MS: Readonly<Record<DemoOperation, number>> = {
   searchStays: 220,
@@ -28,17 +29,28 @@ export const SIMULATED_BASE_LATENCY_MS: Readonly<Record<DemoOperation, number>> 
   track: 0,
   listEvents: 40,
   experiments: 40,
+  metrics: 0,
 };
 
-export type LatencyModel = (operation: DemoOperation) => number;
+/**
+ * SIMULATED latency of an answer served from the demo's read cache (see `cache.ts`): a cache
+ * hit skips the "database" work, so it is a fraction of the uncached time.
+ */
+export const SIMULATED_CACHE_HIT_LATENCY_MS: Readonly<Partial<Record<DemoOperation, number>>> = {
+  searchStays: 30,
+  getStay: 20,
+};
+
+export type LatencyModel = (operation: DemoOperation, cached?: boolean) => number;
 
 export function createSimulatedLatency(
   seed = 0x5eed,
   base: Readonly<Record<DemoOperation, number>> = SIMULATED_BASE_LATENCY_MS,
+  cachedBase: Readonly<Partial<Record<DemoOperation, number>>> = SIMULATED_CACHE_HIT_LATENCY_MS,
 ): LatencyModel {
   const next = mulberry32(seed);
-  return (operation) => {
-    const ms = base[operation];
+  return (operation, cached = false) => {
+    const ms = cached ? (cachedBase[operation] ?? base[operation]) : base[operation];
     return ms === 0 ? 0 : Math.round(ms * (0.75 + 0.5 * next()));
   };
 }

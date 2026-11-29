@@ -12,6 +12,7 @@ export const DEFAULT_TIMEOUT_MS: Readonly<Record<DemoOperation, number>> = {
   track: 5_000,
   listEvents: 8_000,
   experiments: 5_000,
+  metrics: 8_000,
 };
 
 export interface RunnerOptions {
@@ -22,7 +23,7 @@ export interface RunnerOptions {
 /**
  * Runs one demo service call the way a network call behaves:
  * 1. the caller's signal and a per-operation deadline are combined into one signal;
- * 2. the simulated latency is waited out (abortable);
+ * 2. the simulated latency is waited out (abortable; shorter for a cache hit);
  * 3. `work` runs with the combined signal and should check it before writing anything;
  * 4. outcomes are normalised: caller abort → the signal's reason (AbortError), deadline →
  *    TIMEOUT, ServiceError → unchanged, anything else → INTERNAL.
@@ -32,6 +33,7 @@ export function createRunner({ latency, timeoutMs = {} }: RunnerOptions) {
     operation: DemoOperation,
     callerSignal: AbortSignal | undefined,
     work: (signal: AbortSignal) => Promise<T> | T,
+    { cached = false }: { cached?: boolean } = {},
   ): Promise<T> {
     const deadline = new AbortController();
     const limit = timeoutMs[operation] ?? DEFAULT_TIMEOUT_MS[operation];
@@ -47,7 +49,7 @@ export function createRunner({ latency, timeoutMs = {} }: RunnerOptions) {
     const signal = anySignal([callerSignal, deadline.signal]);
     try {
       signal.throwIfAborted();
-      const delay = latency(operation);
+      const delay = latency(operation, cached);
       if (delay > 0) await sleep(delay, signal);
       const result = await work(signal);
       signal.throwIfAborted();

@@ -10,6 +10,7 @@ export function fakePlatform(overrides: {
   reservations?: Partial<ServiceContainer['reservations']>;
   events?: Partial<ServiceContainer['events']>;
   experiments?: Partial<ServiceContainer['experiments']>;
+  metrics?: Partial<ServiceContainer['metrics']>;
 }): Platform {
   const services: ServiceContainer = {
     marketplace: {
@@ -34,6 +35,11 @@ export function fakePlatform(overrides: {
       getExperimentStatus: vi.fn(unused),
       setExperimentStatus: vi.fn(unused),
       ...overrides.experiments,
+    },
+    metrics: {
+      getReliabilitySnapshot: vi.fn(unused),
+      clearMeasurements: vi.fn(() => Promise.resolve()),
+      ...overrides.metrics,
     },
   };
   return { mode: 'demo', services, storageKind: () => Promise.resolve('memory') };

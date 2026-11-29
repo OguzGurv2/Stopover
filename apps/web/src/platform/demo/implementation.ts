@@ -31,14 +31,14 @@ export interface DemoImplementationDeps {
  * The demo services' actual work, loaded as one lazy chunk together with the domain logic and
  * the search catalog (see `./index.ts` for the facade that adds latency, deadlines and
  * cancellation). Methods receive the runner's combined signal in their options. Experiments
- * live in their own chunk (`./experiments`).
+ * live in their own chunk (`./experiments`); metrics come from browser telemetry (`../metrics`).
  */
 export function createDemoServices({
   clock,
   newId,
   store,
   loadReviews,
-}: DemoImplementationDeps): Omit<ServiceContainer, 'experiments'> & {
+}: DemoImplementationDeps): Omit<ServiceContainer, 'experiments' | 'metrics'> & {
   storageKind(): Promise<DemoStore['kind']>;
 } {
   const engineLoader = () => Promise.resolve(demoEngine);

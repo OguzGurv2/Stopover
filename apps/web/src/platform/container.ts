@@ -1,7 +1,12 @@
 import type { ServiceContainer } from '@stopover/contracts';
+import { newCallContext, withCallContext, type CallContext } from './call-context';
 import type { AppConfig } from './config';
 import { createDemoContainer, type DemoContainerOptions } from './demo';
 import { createHttpContainer } from './http';
+import { policyFor } from './operations';
+import { createResilienceInterceptor } from './resilience';
+import { createTelemetryInterceptor } from './telemetry/interceptor';
+import { createTelemetryRecorder, type TelemetryRecorder } from './telemetry/recorder';
 
 export type ServiceName = keyof ServiceContainer;
 
@@ -10,12 +15,14 @@ export interface ServiceCall {
   method: string;
   /** The arguments as the caller passed them. */
   args: readonly unknown[];
+  /** Shared by every interceptor and attempt of this call, and handed to the adapter. */
+  context: CallContext;
 }
 
 /**
  * One function that sees every service call. `proceed()` runs the real call; pass replacement
  * arguments to change them (e.g. a composed AbortSignal). Interceptors compose like middleware,
- * outermost first. This is the seam later phases use for telemetry and fault injection; the
+ * outermost first. Telemetry, deadlines and retries, and fault injection live here; the
  * features never know it exists.
  */
 export type ServiceInterceptor = (
@@ -32,10 +39,18 @@ function wrapService<T extends object>(
   for (const method of Object.keys(implementation)) {
     const fn = (implementation as Record<string, unknown>)[method];
     if (typeof fn !== 'function') continue;
-    wrapped[method] = (...args: unknown[]) =>
-      interceptor({ service, method, args }, (next = args) =>
-        Promise.resolve((fn as (...a: unknown[]) => unknown).apply(implementation, [...next])),
+    const policy = policyFor(service, method);
+    wrapped[method] = (...args: unknown[]) => {
+      const context = newCallContext();
+      return interceptor({ service, method, args, context }, (next = args) =>
+        Promise.resolve(
+          (fn as (...a: unknown[]) => unknown).apply(
+            implementation,
+            policy ? withCallContext(next, policy.optionsIndex, context) : [...next],
+          ),
+        ),
       );
+    };
   }
   return wrapped as T;
 }
@@ -59,11 +74,23 @@ export function wrapContainer(
     reservations: wrapService('reservations', container.reservations, interceptor),
     events: wrapService('events', container.events, interceptor),
     experiments: wrapService('experiments', container.experiments, interceptor),
+    metrics: wrapService('metrics', container.metrics, interceptor),
   };
 }
 
+/**
+ * The production chain, outermost first:
+ * 1. telemetry: times the call as the caller sees it, retries included;
+ * 2. resilience: per-attempt deadlines and bounded retries.
+ */
+export function defaultInterceptors(telemetry: TelemetryRecorder): ServiceInterceptor[] {
+  return [createTelemetryInterceptor(telemetry), createResilienceInterceptor()];
+}
+
 export interface CreatePlatformOptions {
+  /** Replaces the default chain (tests). */
   interceptors?: readonly ServiceInterceptor[];
+  telemetry?: TelemetryRecorder;
   demo?: DemoContainerOptions;
 }
 
@@ -78,17 +105,19 @@ export interface Platform {
 
 /** Picks the adapter for the build's mode and wraps it. Created once per page load. */
 export function createPlatform(config: AppConfig, options: CreatePlatformOptions = {}): Platform {
+  const telemetry = options.telemetry ?? createTelemetryRecorder();
+  const interceptors = options.interceptors ?? defaultInterceptors(telemetry);
   if (config.mode === 'local') {
     return {
       mode: 'local',
-      services: wrapContainer(createHttpContainer(config.apiUrl), options.interceptors ?? []),
+      services: wrapContainer(createHttpContainer(config.apiUrl, { telemetry }), interceptors),
       storageKind: () => Promise.resolve('server'),
     };
   }
-  const demo = createDemoContainer(options.demo);
+  const demo = createDemoContainer({ ...options.demo, telemetry });
   return {
     mode: 'demo',
-    services: wrapContainer(demo, options.interceptors ?? []),
+    services: wrapContainer(demo, interceptors),
     storageKind: () => demo.storageKind(),
   };
 }

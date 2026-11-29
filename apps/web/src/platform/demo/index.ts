@@ -1,11 +1,18 @@
 import {
+  serializeSearchQuery,
   ServiceError,
   type CallOptions,
   type ExperimentDefinition,
+  type Reservation,
+  type SearchQuery,
   type ServiceContainer,
 } from '@stopover/contracts';
+import { callContextOf } from '../call-context';
 import { systemClock, type Clock } from '../clock';
 import { randomUuid } from '../ids';
+import { createBrowserMetrics } from '../metrics';
+import { createTelemetryRecorder, type TelemetryRecorder } from '../telemetry/recorder';
+import { CACHE_CHANNEL, CACHE_TTL_MS, createReadCache, type ReadCache } from './cache';
 import { createSimulatedLatency, type DemoOperation, type LatencyModel } from './latency';
 import { loadReviews, memoRetry } from './load';
 import { createRunner } from './runner';
@@ -34,6 +41,10 @@ export interface DemoContainerOptions {
   /** Replaces the static experiment config (tests). */
   experimentDefinitions?: readonly ExperimentDefinition[];
   newId?: () => string;
+  /** The emulated read cache; `false` turns it off. Defaults to one per container. */
+  cache?: ReadCache | false;
+  /** Browser telemetry the metrics service reads. Defaults to an empty in-memory recorder. */
+  telemetry?: TelemetryRecorder;
 }
 
 /** Reports which storage the demo ended up with, so the UI can warn about the memory fallback. */
@@ -46,6 +57,10 @@ export interface DemoStorageInfo {
  * options object (the options, with the caller's signal, are always last).
  */
 const METHODS = {
+  metrics: {
+    getReliabilitySnapshot: ['metrics', 1],
+    clearMeasurements: ['metrics', 1],
+  },
   marketplace: {
     searchStays: ['searchStays', 1],
     getStay: ['getStay', 1],
@@ -96,6 +111,10 @@ function chunkUnavailable(what: string) {
  * config and stored start/stop overrides), so reading a flag never downloads the catalog. Every
  * call goes through the runner: simulated latency, a per-operation deadline, caller
  * cancellation and typed errors.
+ *
+ * Search pages and stay details are answered from an emulated server-side cache when they can
+ * be (`cache.ts`); reservations invalidate the search pages they make stale, in this tab and,
+ * through a BroadcastChannel, in the others.
  */
 export function createDemoContainer(
   options: DemoContainerOptions = {},
@@ -150,11 +169,57 @@ export function createDemoContainer(
     return experiments;
   };
 
+  const metrics = createBrowserMetrics({
+    telemetry: options.telemetry ?? createTelemetryRecorder({ openStore: null }),
+    localApiUnavailable:
+      'Measurements from the local API are available in local mode (NEXT_PUBLIC_STOPOVER_MODE=local), which this public demo does not use.',
+  });
+
   const targets: { [S in keyof ServiceContainer]: () => Promise<ServiceContainer[S]> } = {
     marketplace: async () => (await services()).marketplace,
     reservations: async () => (await services()).reservations,
     events: async () => (await services()).events,
     experiments: experimentService,
+    metrics: () => Promise.resolve(metrics),
+  };
+
+  const cache = options.cache === false ? null : (options.cache ?? createReadCache());
+  const channel =
+    cache && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CACHE_CHANNEL) : null;
+  if (cache && channel) {
+    channel.onmessage = (event: MessageEvent<{ checkIn?: unknown; checkOut?: unknown }>) => {
+      const { checkIn, checkOut } = event.data;
+      if (typeof checkIn === 'string' && typeof checkOut === 'string') {
+        cache.invalidateStay({ checkIn, checkOut });
+      }
+    };
+  }
+  const invalidate = (reservation: Reservation) => {
+    const stay = { checkIn: reservation.checkIn, checkOut: reservation.checkOut };
+    cache?.invalidateStay(stay);
+    channel?.postMessage(stay);
+  };
+
+  /** The cache key and entry metadata of a cacheable read, or null. */
+  const cacheable = (method: string, args: unknown[]) => {
+    if (method === 'getStay' && typeof args[0] === 'string') {
+      return { key: `stay:${args[0]}`, meta: { ttlMs: CACHE_TTL_MS.getStay } };
+    }
+    if (method === 'searchStays') {
+      const query = args[0] as SearchQuery;
+      try {
+        // Results depend on today's date (what can be booked), so it is part of the key.
+        const key = `search:${(options.clock ?? systemClock).today()}:${serializeSearchQuery(query).toString()}`;
+        const stay =
+          query.checkIn && query.checkOut
+            ? { checkIn: query.checkIn, checkOut: query.checkOut }
+            : undefined;
+        return { key, meta: { ttlMs: CACHE_TTL_MS.searchStays, stay } };
+      } catch {
+        return null; // not a query we can key; let validation answer it
+      }
+    }
+    return null;
   };
 
   function facade<S extends keyof ServiceContainer>(service: S): ServiceContainer[S] {
@@ -166,7 +231,7 @@ export function createDemoContainer(
     for (const [method, [operation, optionsIndex]] of entries) {
       methods[method] = (...args: unknown[]) => {
         const callOptions = args[optionsIndex] as CallOptions | undefined;
-        return run(operation, callOptions?.signal, async (signal) => {
+        const work = async (signal: AbortSignal) => {
           const target = (await targets[service]()) as unknown as Record<
             string,
             (...a: unknown[]) => Promise<unknown>
@@ -174,7 +239,32 @@ export function createDemoContainer(
           const forwarded = [...args];
           forwarded[optionsIndex] = { ...callOptions, signal };
           return target[method]!(...forwarded);
-        });
+        };
+
+        const entry = cache ? cacheable(method, args) : null;
+        if (cache && entry) {
+          const context = callContextOf(callOptions);
+          const bypass = context?.bypassCache === true;
+          const hit = bypass ? undefined : cache.get(entry.key);
+          if (hit !== undefined) {
+            if (context) context.cache = 'hit';
+            return run(operation, callOptions?.signal, () => hit, { cached: true });
+          }
+          if (context) context.cache = bypass ? 'bypass' : 'miss';
+          return run(operation, callOptions?.signal, work).then((result) => {
+            if (!bypass) cache.set(entry.key, result, entry.meta);
+            return result;
+          });
+        }
+
+        const result = run(operation, callOptions?.signal, work);
+        if (method === 'createReservation' || method === 'cancelReservation') {
+          result.then(
+            (reservation) => invalidate(reservation as Reservation),
+            () => undefined,
+          );
+        }
+        return result;
       };
     }
     return methods as unknown as ServiceContainer[S];
@@ -185,6 +275,7 @@ export function createDemoContainer(
     reservations: facade('reservations'),
     events: facade('events'),
     experiments: facade('experiments'),
+    metrics: facade('metrics'),
     storageKind: async () => (await services()).storageKind(),
   };
 }
