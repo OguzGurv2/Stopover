@@ -29,3 +29,7 @@ The default workload sends 1,000 GET requests per arm over 10 HTTP/1.1 connectio
 Each pair starts with schema-checked probes that verify the cache mode and compare the returned pages. Measured cached responses must all report `X-Stopover-Cache: hit`. The uncached arm sends `Cache-Control: no-cache`, and each response must report `X-Stopover-Cache: bypass`. Probes and cache warming run outside the measured samples.
 
 The default output is `docs/benchmarks/search-<UTC-timestamp>.json`. Override it with `--output docs/benchmarks/<filename>.json`. The report includes arm order, workload inputs, sent and completed requests, response and cache counts, throughput, p50/p97.5/p99 latency, and the full autocannon summaries. If measured counts, status codes, cache headers or transport errors invalidate the comparison, the report is marked invalid and the command exits nonzero.
+
+The [Phase 5 Windows run](phase-5-windows.json) completed 4,000 dated searches over two rounds.
+Median latency was 36–46 ms with the cache warm and 87–97 ms with the cache bypassed.
+The load generator and API ran on the same Windows machine, with Postgres and Redis in Docker.
