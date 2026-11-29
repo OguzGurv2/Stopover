@@ -180,18 +180,25 @@ type DemoDb = IDBPDatabase<DemoDbSchema>;
 
 export async function openIndexedDbStore(): Promise<DemoStore> {
   const db: DemoDb = await openDB<DemoDbSchema>(DEMO_DB_NAME, DEMO_DB_VERSION, {
-    // Upgrades step through every version, so a browser holding version 1 data keeps it.
-    upgrade(database, oldVersion) {
-      if (oldVersion < 1) {
-        const reservations = database.createObjectStore('reservations', { keyPath: 'id' });
-        reservations.createIndex('participantId', 'participantId');
+    // Create whatever is missing, so a database at any earlier version (or an empty one) ends up
+    // complete and keeps the data it already holds.
+    upgrade(database) {
+      const has = (name: 'reservations' | 'idempotencyKeys' | 'events' | 'experimentStatus') =>
+        database.objectStoreNames.contains(name);
+      if (!has('reservations')) {
+        database
+          .createObjectStore('reservations', { keyPath: 'id' })
+          .createIndex('participantId', 'participantId');
+      }
+      if (!has('idempotencyKeys'))
         database.createObjectStore('idempotencyKeys', { keyPath: 'key' });
-        const events = database.createObjectStore('events', { keyPath: 'eventId' });
-        events.createIndex('occurredAt', 'occurredAt');
+      if (!has('events')) {
+        database
+          .createObjectStore('events', { keyPath: 'eventId' })
+          .createIndex('occurredAt', 'occurredAt');
       }
-      if (oldVersion < 2) {
+      if (!has('experimentStatus'))
         database.createObjectStore('experimentStatus', { keyPath: 'key' });
-      }
     },
     // Another tab upgraded the schema: close so it can proceed; this tab reloads its store lazily.
     blocking() {

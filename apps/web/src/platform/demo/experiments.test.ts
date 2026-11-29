@@ -154,4 +154,11 @@ describe('IndexedDB experiment overrides', () => {
     expect(await store.findIdempotencyRecord('kept')).toMatchObject({ key: 'kept' });
     expect(await store.listExperimentStatuses()).toEqual([]);
   });
+
+  it('complete an empty version 1 database (opened elsewhere before the app)', async () => {
+    (await openDB(DEMO_DB_NAME, 1)).close();
+    const store = await openIndexedDbStore();
+    await expect(store.listReservations()).resolves.toEqual([]);
+    await expect(store.listExperimentStatuses()).resolves.toEqual([]);
+  });
 });
