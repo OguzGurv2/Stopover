@@ -7,7 +7,6 @@ import {
   ServiceError,
   type CreateReservationInput,
   type EventService,
-  type ExperimentService,
   type MarketplaceService,
   type Reservation,
   type ReservationService,
@@ -31,14 +30,17 @@ export interface DemoImplementationDeps {
 /**
  * The demo services' actual work, loaded as one lazy chunk together with the domain logic and
  * the search catalog (see `./index.ts` for the facade that adds latency, deadlines and
- * cancellation). Methods receive the runner's combined signal in their options.
+ * cancellation). Methods receive the runner's combined signal in their options. Experiments
+ * live in their own chunk (`./experiments`).
  */
 export function createDemoServices({
   clock,
   newId,
   store,
   loadReviews,
-}: DemoImplementationDeps): ServiceContainer & { storageKind(): Promise<DemoStore['kind']> } {
+}: DemoImplementationDeps): Omit<ServiceContainer, 'experiments'> & {
+  storageKind(): Promise<DemoStore['kind']>;
+} {
   const engineLoader = () => Promise.resolve(demoEngine);
   const reviewsLoader = loadReviews;
 
@@ -164,21 +166,6 @@ export function createDemoServices({
       }),
   };
 
-  /** Experiments arrive in a later phase; until then there are none. */
-  const experiments: ExperimentService = {
-    listExperiments: (opts) => run(opts?.signal, () => []),
-    getExperimentStatus: (key, opts) =>
-      run(opts?.signal, () => {
-        throw new ServiceError('NOT_FOUND', `No experiment "${key}"`, { details: { key } });
-      }),
-    setExperimentStatus: (input, opts) =>
-      run(opts?.signal, () => {
-        throw new ServiceError('NOT_FOUND', `No experiment "${input.key}"`, {
-          details: { key: input.key },
-        });
-      }),
-  };
-
   /** Inside the write transaction: re-run the rules against what is stored right now. */
   function commitDecision(
     e: DemoEngine,
@@ -205,7 +192,6 @@ export function createDemoServices({
     marketplace,
     reservations,
     events,
-    experiments,
     storageKind: async () => (await store()).kind,
   };
 }

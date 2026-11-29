@@ -12,6 +12,7 @@
   "dependencies": {
     "@stopover/contracts": "workspace:*",
     "@stopover/domain": "workspace:*",
+    "@stopover/experimentation": "workspace:*",
     "@stopover/fixtures": "workspace:*",
     "@stopover/ui": "workspace:*",
     "idb": "^8.0.4",

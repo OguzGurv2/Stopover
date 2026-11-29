@@ -8,6 +8,8 @@ const unused = () => Promise.reject(new ServiceError('INTERNAL', 'not used in th
 export function fakePlatform(overrides: {
   marketplace?: Partial<ServiceContainer['marketplace']>;
   reservations?: Partial<ServiceContainer['reservations']>;
+  events?: Partial<ServiceContainer['events']>;
+  experiments?: Partial<ServiceContainer['experiments']>;
 }): Platform {
   const services: ServiceContainer = {
     marketplace: {
@@ -25,11 +27,13 @@ export function fakePlatform(overrides: {
     events: {
       track: vi.fn(() => Promise.resolve({ accepted: 1, duplicates: 0 })),
       list: vi.fn(() => Promise.resolve([])),
+      ...overrides.events,
     },
     experiments: {
       listExperiments: vi.fn(() => Promise.resolve([])),
       getExperimentStatus: vi.fn(unused),
       setExperimentStatus: vi.fn(unused),
+      ...overrides.experiments,
     },
   };
   return { mode: 'demo', services, storageKind: () => Promise.resolve('memory') };

@@ -1,6 +1,7 @@
 import {
   ServiceError,
   type EventListQuery,
+  type ExperimentStatusInfo,
   type ProductEvent,
   type Reservation,
   type TrackResult,
@@ -54,6 +55,12 @@ export interface DemoStore {
   /** Stores events not seen before; duplicates (same `eventId`) are counted, not stored. */
   addEvents(events: readonly ProductEvent[]): Promise<TrackResult>;
   listEvents(query: EventListQuery): Promise<ProductEvent[]>;
+  /**
+   * Experiment start/stop overrides made in this browser. The definitions themselves come from
+   * the static config; only status and its timestamps are stored.
+   */
+  listExperimentStatuses(): Promise<ExperimentStatusInfo[]>;
+  putExperimentStatus(status: ExperimentStatusInfo): Promise<void>;
 }
 
 function keyReused(key: string): ServiceError {
@@ -102,6 +109,7 @@ export function createMemoryStore(): DemoStore {
   const reservations = new Map<string, Reservation>();
   const keys = new Map<string, IdempotencyRecord>();
   const events = new Map<string, ProductEvent>();
+  const statuses = new Map<string, ExperimentStatusInfo>();
   return {
     kind: 'memory',
     listReservations: () => Promise.resolve([...reservations.values()]),
@@ -145,6 +153,11 @@ export function createMemoryStore(): DemoStore {
       return Promise.resolve({ accepted, duplicates });
     },
     listEvents: (query) => Promise.resolve(selectEvents([...events.values()], query)),
+    listExperimentStatuses: () => Promise.resolve([...statuses.values()]),
+    putExperimentStatus: (status) => {
+      statuses.set(status.key, status);
+      return Promise.resolve();
+    },
   };
 }
 
@@ -153,24 +166,32 @@ export function createMemoryStore(): DemoStore {
 // ---------------------------------------------------------------------------------------------
 
 export const DEMO_DB_NAME = 'stopover-demo';
-const DEMO_DB_VERSION = 1;
+/** 1: reservations, idempotency keys, events. 2: experiment status overrides. */
+const DEMO_DB_VERSION = 2;
 
 interface DemoDbSchema extends DBSchema {
   reservations: { key: string; value: Reservation; indexes: { participantId: string } };
   idempotencyKeys: { key: string; value: IdempotencyRecord };
   events: { key: string; value: ProductEvent; indexes: { occurredAt: string } };
+  experimentStatus: { key: string; value: ExperimentStatusInfo };
 }
 
 type DemoDb = IDBPDatabase<DemoDbSchema>;
 
 export async function openIndexedDbStore(): Promise<DemoStore> {
   const db: DemoDb = await openDB<DemoDbSchema>(DEMO_DB_NAME, DEMO_DB_VERSION, {
-    upgrade(database) {
-      const reservations = database.createObjectStore('reservations', { keyPath: 'id' });
-      reservations.createIndex('participantId', 'participantId');
-      database.createObjectStore('idempotencyKeys', { keyPath: 'key' });
-      const events = database.createObjectStore('events', { keyPath: 'eventId' });
-      events.createIndex('occurredAt', 'occurredAt');
+    // Upgrades step through every version, so a browser holding version 1 data keeps it.
+    upgrade(database, oldVersion) {
+      if (oldVersion < 1) {
+        const reservations = database.createObjectStore('reservations', { keyPath: 'id' });
+        reservations.createIndex('participantId', 'participantId');
+        database.createObjectStore('idempotencyKeys', { keyPath: 'key' });
+        const events = database.createObjectStore('events', { keyPath: 'eventId' });
+        events.createIndex('occurredAt', 'occurredAt');
+      }
+      if (oldVersion < 2) {
+        database.createObjectStore('experimentStatus', { keyPath: 'key' });
+      }
     },
     // Another tab upgraded the schema: close so it can proceed; this tab reloads its store lazily.
     blocking() {
@@ -250,6 +271,11 @@ export async function openIndexedDbStore(): Promise<DemoStore> {
 
     async listEvents(query) {
       return selectEvents(await db.getAll('events'), query);
+    },
+
+    listExperimentStatuses: () => db.getAll('experimentStatus'),
+    async putExperimentStatus(status) {
+      await db.put('experimentStatus', status);
     },
   };
 }

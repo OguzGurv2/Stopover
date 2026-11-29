@@ -90,6 +90,9 @@ importers:
       '@stopover/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@stopover/experimentation':
+        specifier: workspace:*
+        version: link:../../packages/experimentation
       '@stopover/fixtures':
         specifier: workspace:*
         version: link:../../fixtures

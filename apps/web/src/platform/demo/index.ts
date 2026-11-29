@@ -1,4 +1,9 @@
-import { ServiceError, type CallOptions, type ServiceContainer } from '@stopover/contracts';
+import {
+  ServiceError,
+  type CallOptions,
+  type ExperimentDefinition,
+  type ServiceContainer,
+} from '@stopover/contracts';
 import { systemClock, type Clock } from '../clock';
 import { randomUuid } from '../ids';
 import { createSimulatedLatency, type DemoOperation, type LatencyModel } from './latency';
@@ -9,9 +14,11 @@ import type { DemoStore } from './store';
 export type { DemoStore } from './store';
 export { createSimulatedLatency, noLatency, SIMULATED_BASE_LATENCY_MS } from './latency';
 
+import type * as Experiments from './experiments';
 import type * as Implementation from './implementation';
 
 type ImplementationModule = typeof Implementation;
+type ExperimentsModule = typeof Experiments;
 
 export interface DemoContainerOptions {
   clock?: Clock;
@@ -22,6 +29,10 @@ export interface DemoContainerOptions {
   /** Loads the implementation chunk (domain logic, catalog, storage). Injectable for tests. */
   loadImplementation?: () => Promise<ImplementationModule>;
   loadReviews?: typeof loadReviews;
+  /** Loads the experiment service chunk (static config + stored overrides). */
+  loadExperiments?: () => Promise<ExperimentsModule>;
+  /** Replaces the static experiment config (tests). */
+  experimentDefinitions?: readonly ExperimentDefinition[];
   newId?: () => string;
 }
 
@@ -59,6 +70,21 @@ const METHODS = {
 };
 
 const defaultLoad = () => import('./implementation');
+const defaultLoadExperiments = () => import('./experiments');
+
+function chunkUnavailable(what: string) {
+  return (error: unknown): never => {
+    throw ServiceError.is(error)
+      ? error
+      : new ServiceError(
+          'UNAVAILABLE',
+          `Could not load ${what}. Check your connection and try again.`,
+          {
+            cause: error,
+          },
+        );
+  };
+}
 
 /**
  * The public demo's services: `@stopover/domain` running in the browser over the committed
@@ -66,8 +92,10 @@ const defaultLoad = () => import('./implementation');
  *
  * This module is the thin, always-loaded facade. The work happens in `./implementation`, which
  * is fetched (with the domain logic and the search catalog) on the first call; reviews are a
- * second chunk fetched only by `getStay`. Every call goes through the runner: simulated latency,
- * a per-operation deadline, caller cancellation and typed errors.
+ * second chunk fetched only by `getStay`; experiments are a third (`./experiments`, the static
+ * config and stored start/stop overrides), so reading a flag never downloads the catalog. Every
+ * call goes through the runner: simulated latency, a per-operation deadline, caller
+ * cancellation and typed errors.
  */
 export function createDemoContainer(
   options: DemoContainerOptions = {},
@@ -77,15 +105,12 @@ export function createDemoContainer(
     timeoutMs: options.timeoutMs,
   });
   const load = memoRetry(() =>
-    (options.loadImplementation ?? defaultLoad)().catch((error: unknown) => {
-      throw ServiceError.is(error)
-        ? error
-        : new ServiceError(
-            'UNAVAILABLE',
-            'Could not load the stay catalog. Check your connection and try again.',
-            { cause: error },
-          );
-    }),
+    (options.loadImplementation ?? defaultLoad)().catch(chunkUnavailable('the stay catalog')),
+  );
+  const loadExperiments = memoRetry(() =>
+    (options.loadExperiments ?? defaultLoadExperiments)().catch(
+      chunkUnavailable('the experiment settings'),
+    ),
   );
 
   let storePromise: Promise<DemoStore> | null = null;
@@ -110,6 +135,28 @@ export function createDemoContainer(
     return implementation;
   };
 
+  let experiments: Promise<ServiceContainer['experiments']> | null = null;
+  const experimentService = () => {
+    experiments ??= loadExperiments().then((module) =>
+      module.createDemoExperimentService({
+        clock: options.clock ?? systemClock,
+        store,
+        definitions: options.experimentDefinitions,
+      }),
+    );
+    experiments.catch(() => {
+      experiments = null;
+    });
+    return experiments;
+  };
+
+  const targets: { [S in keyof ServiceContainer]: () => Promise<ServiceContainer[S]> } = {
+    marketplace: async () => (await services()).marketplace,
+    reservations: async () => (await services()).reservations,
+    events: async () => (await services()).events,
+    experiments: experimentService,
+  };
+
   function facade<S extends keyof ServiceContainer>(service: S): ServiceContainer[S] {
     const methods: Record<string, unknown> = {};
     const entries = Object.entries(METHODS[service]) as [
@@ -120,7 +167,7 @@ export function createDemoContainer(
       methods[method] = (...args: unknown[]) => {
         const callOptions = args[optionsIndex] as CallOptions | undefined;
         return run(operation, callOptions?.signal, async (signal) => {
-          const target = (await services())[service] as unknown as Record<
+          const target = (await targets[service]()) as unknown as Record<
             string,
             (...a: unknown[]) => Promise<unknown>
           >;
