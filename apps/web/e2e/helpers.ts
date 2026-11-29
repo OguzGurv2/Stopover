@@ -1,6 +1,15 @@
 import { addDays, deriveNightlyInventory, todayInTimeZone } from '@stopover/domain';
 import { catalog, INVENTORY_SEED } from '@stopover/fixtures';
 import { expect, type Locator, type Page } from '@playwright/test';
+import {
+  applyPreset,
+  DEFAULT_FAULT_CONFIG,
+  DEFAULT_FAULT_SETTINGS,
+  serialiseFaultConfig,
+} from '../src/platform/faults/config';
+import { FAULTS_STORAGE_KEY } from '../src/platform/faults/state';
+
+type FaultPatch = Parameters<typeof applyPreset>[1];
 
 export const TIME_ZONE = 'Europe/Amsterdam';
 
@@ -43,4 +52,32 @@ export async function tabTo(page: Page, target: Locator, maxPresses = 80): Promi
     await page.keyboard.press('Tab');
   }
   await expect(target).toBeFocused();
+}
+
+/**
+ * Switches failure scenarios on for every page of the context, the way the dashboard stores
+ * them (localStorage), before any page script runs. Use the dashboard's own controls where the
+ * test is about them.
+ */
+export async function setFaults(page: Page, patch: FaultPatch, seed = 1): Promise<void> {
+  const value = serialiseFaultConfig({
+    ...DEFAULT_FAULT_CONFIG,
+    seed,
+    settings: applyPreset(DEFAULT_FAULT_SETTINGS, patch),
+  });
+  await page.evaluate(
+    ([key, raw]) => {
+      window.localStorage.setItem(key, raw);
+      // Tell this tab too; other tabs hear the storage event.
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+    },
+    [FAULTS_STORAGE_KEY, value] as const,
+  );
+}
+
+export async function clearFaults(page: Page): Promise<void> {
+  await page.evaluate((key) => {
+    window.localStorage.removeItem(key);
+    window.dispatchEvent(new StorageEvent('storage', { key }));
+  }, FAULTS_STORAGE_KEY);
 }

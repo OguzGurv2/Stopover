@@ -143,7 +143,7 @@ export function WorkloadPanel({ onTick }: { onTick: () => void }) {
           onChange={(requests) => setDraft((d) => ({ ...d, requests }))}
         />
         <WholeNumber
-          label="Over"
+          label="Duration"
           value={DEFAULT_WORKLOAD.durationS}
           min={WORKLOAD_LIMITS.durationS[0]}
           max={WORKLOAD_LIMITS.durationS[1]}

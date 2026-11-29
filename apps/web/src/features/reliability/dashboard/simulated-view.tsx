@@ -18,7 +18,7 @@ import {
   type SloService,
   type SloSettings,
 } from '../model';
-import { Panel, tableClass, tdClass, thClass } from '../components/parts';
+import { Panel, ScrollArea, tableClass, tdClass, thClass } from '../components/parts';
 import { SloGrid, WindowControl } from '../slo/slo-grid';
 import { AlertPlate, ReservationFailures, ServiceTable } from './summary';
 
@@ -168,7 +168,7 @@ export function SimulatedView({
         {log.length === 0 ? (
           <p className="text-sm text-slate">No alert fired in this window.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <ScrollArea label="Alert log table">
             <table className={tableClass}>
               <caption className="sr-only">Burn-rate alerts in the simulated window</caption>
               <thead>
@@ -210,7 +210,7 @@ export function SimulatedView({
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         )}
       </Panel>
 

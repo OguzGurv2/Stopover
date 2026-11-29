@@ -152,12 +152,14 @@ export function BurnDownChart({
             className="stroke-slate"
             strokeWidth={1}
           />
-          {xTicks.map((tick) => (
+          {xTicks.map((tick, i) => (
             <text
               key={tick}
               x={x(tick)}
               y={MARGIN.top + PLOT_HEIGHT + 18}
-              textAnchor="middle"
+              textAnchor={
+                i === 0 ? 'start' : x(tick) > MARGIN.left + plotWidth - 24 ? 'end' : 'middle'
+              }
               className="fill-slate text-xs tabular"
             >
               {day(tick)}

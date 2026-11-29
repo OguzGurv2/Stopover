@@ -10,9 +10,11 @@ export function count(n: number): string {
   return COUNT.format(n);
 }
 
-/** Up to two decimals, for fractional allowances such as 6.05 allowed failures. */
+/** Fractional allowances such as 6.05 allowed failures: two decimals when small, whole beyond 100. */
 export function amount(n: number): string {
-  return new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(n);
+  return new Intl.NumberFormat('en-GB', {
+    maximumFractionDigits: Math.abs(n) >= 100 ? 0 : 2,
+  }).format(n);
 }
 
 /** "99.62%". Ratios near 1 get more digits so 99.95 % does not round to 100 %. */
@@ -26,11 +28,11 @@ export function targetText(target: number): string {
   return String(Math.round(target * 100_000) / 1_000);
 }
 
-/** "212 ms", "1.31 s". */
+/** "212 ms", "1 s", "1.31 s". */
 export function ms(value: number | null): string {
   if (value === null) return 'no data';
   if (value < 1_000) return `${Math.round(value)} ms`;
-  return `${(value / 1_000).toFixed(value < 10_000 ? 2 : 1)} s`;
+  return `${Number((value / 1_000).toFixed(value < 10_000 ? 2 : 1))} s`;
 }
 
 /** "3 h 21 min 36 s", "43 min 12 s", "12 s", "0 s". Days for long spans: "28 days". */

@@ -34,7 +34,7 @@ export function Panel({
       aria-labelledby={headingId}
       className={cx('rounded-panel border border-rule bg-paper p-4 sm:p-5', className)}
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2">
         <div className="min-w-0">
           <h3 id={headingId} className="display-tight text-2xl text-ink">
             {title}
@@ -43,10 +43,10 @@ export function Panel({
             <div className="mt-1 max-w-[68ch] text-sm text-slate">{description}</div>
           ) : null}
         </div>
-        <div className="flex items-center gap-2">
-          {action}
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {source ? <SourceTag source={source} /> : null}
         </div>
+        {action ? <div className="col-span-2">{action}</div> : null}
       </div>
       <div className="mt-4">{children}</div>
     </section>
@@ -66,8 +66,31 @@ export function TableView({
       <summary className="inline-flex min-h-9 cursor-pointer items-center text-sm font-medium text-canal hover:underline">
         {summary}
       </summary>
-      <div className="mt-2 max-h-96 overflow-auto">{children}</div>
+      <ScrollArea label={summary} className="mt-2 max-h-96">
+        {children}
+      </ScrollArea>
     </details>
+  );
+}
+
+/**
+ * A box that scrolls when its table is wider or taller than the space. Focusable and named, so
+ * keyboard users can scroll it too (WCAG 2.1.1).
+ */
+export function ScrollArea({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
+    <div role="region" aria-label={label} tabIndex={0} className={cx('overflow-auto', className)}>
+      {children}
+    </div>
   );
 }
 
@@ -75,7 +98,7 @@ export const tableClass = 'w-full border-collapse text-left text-sm tabular';
 export const thClass =
   'border-b border-rule py-2 pr-4 font-medium whitespace-nowrap text-slate last:pr-0';
 export const tdClass = 'border-b border-rule/70 py-2 pr-4 align-top text-ink last:pr-0';
-export const numClass = 'text-right';
+export const numClass = 'text-right whitespace-nowrap';
 
 /**
  * Error budget left, as a meter: the fill is what remains, its colour says how worried to be,

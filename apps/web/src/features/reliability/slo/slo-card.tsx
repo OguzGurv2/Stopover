@@ -4,7 +4,7 @@ import { Badge, cx, FieldError, useFieldIds, type Tone } from '@stopover/ui';
 import { useState } from 'react';
 import { amount, burn, count, duration, ms, percent, targetText } from '../copy';
 import type { EvaluationFrame, SloView } from '../model';
-import { BudgetMeter, tableClass, tdClass, thClass } from '../components/parts';
+import { BudgetMeter, ScrollArea, tableClass, tdClass, thClass } from '../components/parts';
 
 /** An objective in percent, 50 to 99.999. Keeps what was typed until it is valid. */
 function TargetInput({
@@ -64,12 +64,6 @@ function TargetInput({
       {error ? <FieldError id={ids.error}>{error}</FieldError> : null}
     </div>
   );
-}
-
-function windowName(windowMs: number, frame: EvaluationFrame): string {
-  return frame.timeScale === 1
-    ? duration(windowMs)
-    : `${duration(windowMs / frame.timeScale)} (${duration(windowMs)} compressed)`;
 }
 
 /** One SLO: its SLI, the objective, the budget, how fast it burns and whether anyone is paged. */
@@ -134,8 +128,8 @@ export function SloCard({
             {budget.remaining === null
               ? 'no data'
               : budget.exhausted
-                ? budget.remainingBad < 0
-                  ? `Overspent by ${amount(-budget.remainingBad)}`
+                ? budget.remainingBad < -1e-9
+                  ? 'Overspent'
                   : 'Spent'
                 : `${percent(budget.remaining, 0)} left`}
           </p>
@@ -159,18 +153,24 @@ export function SloCard({
       </div>
 
       <div className="mt-4 border-t border-rule pt-3">
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+        <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 text-sm">
           <dt className="text-slate">
-            Burn rate, last {windowName(fast!.rule.longWindowMs * frame.timeScale, frame)}
+            Burn rate, last {duration(fast!.rule.longWindowMs * frame.timeScale)}
           </dt>
           <dd className="text-right font-semibold text-ink tabular">{burn(fast!.long.burnRate)}</dd>
           <dt className="text-slate">
-            Last {windowName(fast!.rule.shortWindowMs * frame.timeScale, frame)}
+            Last {duration(fast!.rule.shortWindowMs * frame.timeScale)}
           </dt>
           <dd className="text-right font-semibold text-ink tabular">
             {burn(fast!.short.burnRate)}
           </dd>
         </dl>
+        {frame.timeScale > 1 ? (
+          <p className="mt-1 text-xs text-slate">
+            Demo time: the last {duration(fast!.rule.longWindowMs)} and{' '}
+            {duration(fast!.rule.shortWindowMs)} of measurements.
+          </p>
+        ) : null}
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {view.firing ? (
             <Badge tone={view.firing.rule.severity === 'page' ? 'critical' : 'caution'}>
@@ -185,7 +185,7 @@ export function SloCard({
           <summary className="inline-flex min-h-9 cursor-pointer items-center text-sm font-medium text-canal hover:underline">
             Alert rules
           </summary>
-          <div className="mt-1 overflow-x-auto">
+          <ScrollArea label="Alert rules table" className="mt-1">
             <table className={tableClass}>
               <caption className="sr-only">Burn-rate alert rules for this objective</caption>
               <thead>
@@ -233,7 +233,7 @@ export function SloCard({
                 ? ` Windows are compressed ${frame.timeScale} times, and a rule needs at least ${frame.minValidEvents} requests in each window.`
                 : ''}
             </p>
-          </div>
+          </ScrollArea>
         </details>
       </div>
     </article>

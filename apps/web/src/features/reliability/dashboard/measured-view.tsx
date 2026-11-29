@@ -118,7 +118,7 @@ function MeasuredCharts({
               series={ERROR_SERIES}
               domain={[from, to]}
               bucketMs={snapshot.bucketMs}
-              formatValue={(v) => percent(v, v > 0 && v < 0.1 ? 1 : 0)}
+              formatValue={(v) => `${Number((v * 100).toFixed(1))}%`}
               formatTime={clock}
               tickStepMs={tickStepMs}
               minYMax={0.05}
@@ -180,22 +180,23 @@ export function MeasuredView({
       <div className="min-w-0 space-y-5">
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-rule bg-mist px-4 py-3 text-sm text-ink"
+          className="grid gap-x-4 gap-y-2 rounded-panel border border-rule bg-mist px-4 py-3 text-sm text-ink sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
         >
-          <p className="max-w-[72ch]">
+          <p>
             <span className="font-semibold">Measured in this browser</span>:{' '}
             {snapshot === null
               ? 'reading measurements…'
               : total === 0
                 ? 'no requests yet.'
-                : `${count(total)} requests from every tab since ${clock(snapshot.firstRequestAt!)}, ${duration(snapshot.generatedAt - snapshot.firstRequestAt!)} of data.`}{' '}
+                : `${count(total)} requests from every tab since ${clock(snapshot.firstRequestAt!)} (${duration(snapshot.generatedAt - snapshot.firstRequestAt!)} of data).`}{' '}
             <span className="text-slate">
-              Timed around calls to the in-browser simulated backend; updates every 2 seconds.
+              Timed around calls to the in-browser simulated backend.
             </span>
           </p>
           <Button
             variant="quiet"
             size="sm"
+            className="justify-self-start"
             onClick={onClear}
             aria-disabled={total === 0 || undefined}
           >

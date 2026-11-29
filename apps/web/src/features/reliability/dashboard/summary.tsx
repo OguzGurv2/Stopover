@@ -8,7 +8,15 @@ import { BAD_EVENT_CODES, sliRatio } from '@stopover/domain';
 import { cx, IconAlert, IconCheck, IconInfo } from '@stopover/ui';
 import { amount, count, duration, ms, percent, SERVICE_LABEL } from '../copy';
 import type { PlateState, SloView } from '../model';
-import { numClass, Panel, SourceTag, tableClass, tdClass, thClass } from '../components/parts';
+import {
+  numClass,
+  Panel,
+  ScrollArea,
+  SourceTag,
+  tableClass,
+  tdClass,
+  thClass,
+} from '../components/parts';
 
 const STRIPE = {
   idle: 'bg-white/40',
@@ -109,14 +117,14 @@ export function ServiceTable({ snapshot }: { snapshot: ReliabilitySnapshot }) {
         <>
           Succeeded is the availability SLI: correct answers such as &ldquo;sold out&rdquo; count as
           success. Errors counts every error code; only the bad ones count against an objective.
-          Latency is of good requests,{' '}
+          Tries each counts attempts per request, retries included. Latency is of good requests,{' '}
           {modelled
             ? 'read off the simulation’s latency model (window values are request-weighted means of 5-minute percentiles).'
             : 'nearest-rank percentiles of measured durations.'}
         </>
       }
     >
-      <div className="overflow-x-auto">
+      <ScrollArea label="Services table">
         <table className={tableClass}>
           <caption className="sr-only">Requests, outcomes and latency per service</caption>
           <thead>
@@ -137,19 +145,13 @@ export function ServiceTable({ snapshot }: { snapshot: ReliabilitySnapshot }) {
                 Timeouts
               </th>
               <th scope="col" className={cx(thClass, numClass)}>
-                p50
-              </th>
-              <th scope="col" className={cx(thClass, numClass)}>
-                p95
-              </th>
-              <th scope="col" className={cx(thClass, numClass)}>
-                p99
+                Latency p50, p95, p99
               </th>
               <th scope="col" className={cx(thClass, numClass)}>
                 Cache hits
               </th>
               <th scope="col" className={cx(thClass, numClass)}>
-                Attempts per request
+                Tries each
               </th>
             </tr>
           </thead>
@@ -168,9 +170,11 @@ export function ServiceTable({ snapshot }: { snapshot: ReliabilitySnapshot }) {
                     {t.valid === 0 ? 'no data' : percent(errors / t.valid)}
                   </td>
                   <td className={cx(tdClass, numClass)}>{count(t.timeouts)}</td>
-                  <td className={cx(tdClass, numClass)}>{ms(t.latencyMs.p50)}</td>
-                  <td className={cx(tdClass, numClass)}>{ms(t.latencyMs.p95)}</td>
-                  <td className={cx(tdClass, numClass)}>{ms(t.latencyMs.p99)}</td>
+                  <td className={cx(tdClass, numClass)}>
+                    {t.latencyMs.p50 === null
+                      ? 'no data'
+                      : [t.latencyMs.p50, t.latencyMs.p95, t.latencyMs.p99].map(ms).join(', ')}
+                  </td>
                   <td className={cx(tdClass, numClass)}>
                     {lookups === 0 ? 'not cached' : percent(t.cacheHits / lookups, 0)}
                   </td>
@@ -182,7 +186,7 @@ export function ServiceTable({ snapshot }: { snapshot: ReliabilitySnapshot }) {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollArea>
     </Panel>
   );
 }
@@ -217,7 +221,7 @@ export function ReservationFailures({
       {rows.length === 0 ? (
         <p className="text-sm text-slate">No failed reservation attempts in this data.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <ScrollArea label="Reservation failures table">
           <table className={tableClass}>
             <caption className="sr-only">Reservation failures by error code</caption>
             <thead>
@@ -249,7 +253,7 @@ export function ReservationFailures({
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       )}
     </Panel>
   );
