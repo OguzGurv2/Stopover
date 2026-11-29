@@ -22,25 +22,52 @@ export function useChartCursor(indexAt: (x: number) => number | null) {
   const [hovered, setHovered] = useState<number | null>(null);
   const [focusedPoint, setFocusedPoint] = useState<number | null>(null);
   const [touchedPoint, setTouchedPoint] = useState<number | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+  const active = dismissed ? null : (focusedPoint ?? hovered ?? touchedPoint);
+  const tooltipVisible = active !== null;
+
+  useEffect(() => {
+    if (!tooltipVisible) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      setDismissed(true);
+      setTouchedPoint(null);
+    };
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [tooltipVisible]);
+
   const pointAt = (event: PointerEvent<SVGSVGElement>) =>
     indexAt(event.clientX - event.currentTarget.getBoundingClientRect().left);
 
   return {
-    active: focusedPoint ?? hovered ?? touchedPoint,
+    active,
     plot: {
-      onPointerMove: (event: PointerEvent<SVGSVGElement>) => setHovered(pointAt(event)),
+      onPointerMove: (event: PointerEvent<SVGSVGElement>) => {
+        const point = pointAt(event);
+        setHovered(point);
+        if (focusedPoint === null && point !== hovered) setDismissed(false);
+      },
       onPointerUp: (event: PointerEvent<SVGSVGElement>) => {
-        if (event.pointerType === 'touch' && event.isPrimary) setTouchedPoint(pointAt(event));
+        if (event.pointerType !== 'touch' || !event.isPrimary) return;
+        const point = pointAt(event);
+        setHovered(null);
+        setTouchedPoint((previous) => (previous === point ? null : point));
+        setDismissed(false);
       },
       onPointerLeave: () => setHovered(null),
       onPointerCancel: () => setHovered(null),
     },
     scrubber: {
       selected: focusedPoint ?? touchedPoint,
-      onChange: setFocusedPoint,
+      onChange: (index: number) => {
+        setFocusedPoint(index);
+        setDismissed(false);
+      },
       onFocus: (index: number) => {
         setFocusedPoint(index);
         setTouchedPoint(null);
+        setDismissed(false);
       },
       onBlur: () => setFocusedPoint(null),
     },
