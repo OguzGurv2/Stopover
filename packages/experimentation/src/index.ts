@@ -13,16 +13,15 @@ export {
   variantForBucket,
   type Buckets,
 } from './assignment.js';
+export { EXPERIMENTS, SEARCH_CARD_EXPERIMENT } from './config.js';
 export {
-  EXPERIMENTS,
   FEATURE_FLAGS,
-  SEARCH_CARD_EXPERIMENT,
   SEARCH_CARD_VALUES,
   type FlagKey,
   type FlagValue,
   type SearchCardValue,
   type TypedFlag,
-} from './config.js';
+} from './flag-config.js';
 export { evaluateFlag, validateFlags, type FlagDecision, type FlagReason } from './flags.js';
 export { exposureEventId, hashedUuid } from './exposure.js';
 export { formatCount, formatPercent, formatPoints, formatPValue } from './format.js';

@@ -5,7 +5,8 @@ import {
 } from '@stopover/contracts';
 import { describe, expect, it } from 'vitest';
 import { assign } from './assignment.js';
-import { EXPERIMENTS, FEATURE_FLAGS, SEARCH_CARD_EXPERIMENT } from './config.js';
+import { EXPERIMENTS, SEARCH_CARD_EXPERIMENT } from './config.js';
+import { FEATURE_FLAGS } from './flag-config.js';
 import { exposureEventId, hashedUuid } from './exposure.js';
 import { evaluateFlag, validateFlags } from './flags.js';
 

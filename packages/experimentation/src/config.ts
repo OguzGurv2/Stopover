@@ -1,9 +1,9 @@
-import type { ExperimentDefinition, FeatureFlag } from '@stopover/contracts';
+import type { ExperimentDefinition } from '@stopover/contracts';
 
 /**
- * The static experiment and flag config (owner decision: one config, read by both modes). The
- * demo stores start/stop overrides in the browser; the local API will store them in
- * PostgreSQL. Everything else (variants, weights, salt, metrics, plan) comes from here.
+ * The static experiment config, read by both modes (flags are in `flag-config.ts`). The demo
+ * stores start/stop overrides in the browser; the local API will store them in PostgreSQL.
+ * Everything else (variants, weights, salt, metrics, plan) comes from here.
  */
 
 /**
@@ -63,30 +63,3 @@ export const SEARCH_CARD_EXPERIMENT: ExperimentDefinition = {
 };
 
 export const EXPERIMENTS: readonly ExperimentDefinition[] = [SEARCH_CARD_EXPERIMENT];
-
-/** A flag whose values are known at compile time, so the UI can type its props with them. */
-export interface TypedFlag<V extends string> extends FeatureFlag {
-  values: V[];
-  defaultValue: V;
-  experiment: { key: string; values: Record<string, V> } | null;
-}
-
-/** Values of the search-card flag; the web app's card component accepts exactly these. */
-export const SEARCH_CARD_VALUES = ['standard', 'total-first'] as const;
-export type SearchCardValue = (typeof SEARCH_CARD_VALUES)[number];
-
-export const FEATURE_FLAGS = {
-  'search-card': {
-    key: 'search-card',
-    description: 'Which card design the search results list renders.',
-    values: [...SEARCH_CARD_VALUES],
-    defaultValue: 'standard',
-    experiment: {
-      key: SEARCH_CARD_EXPERIMENT.key,
-      values: { standard: 'standard', 'total-first': 'total-first' },
-    },
-  } satisfies TypedFlag<SearchCardValue>,
-};
-
-export type FlagKey = keyof typeof FEATURE_FLAGS;
-export type FlagValue<K extends FlagKey> = (typeof FEATURE_FLAGS)[K]['values'][number];
