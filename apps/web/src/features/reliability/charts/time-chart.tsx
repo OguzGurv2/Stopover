@@ -1,11 +1,11 @@
 'use client';
 
 import { cx } from '@stopover/ui';
-import { useId, useState, type PointerEvent } from 'react';
+import { ChartScrubber, useChartCursor, useChartWidth } from '@/lib/interactive-chart';
 import { count } from '../copy';
 import type { SeriesRow } from '../model';
 import { tableClass, TableView, tdClass, thClass } from '../components/parts';
-import { nearestIndex, niceMax, niceTicks, timeTicks, useElementWidth } from './scale';
+import { nearestIndex, niceMax, niceTicks, timeTicks } from './scale';
 
 const HEIGHT = 220;
 const MARGIN = { top: 14, right: 16, bottom: 30, left: 56 };
@@ -56,9 +56,7 @@ export function TimeChart({
   summary: string;
   tableCaption: string;
 }) {
-  const [ref, width] = useElementWidth<HTMLDivElement>(320);
-  const [active, setActive] = useState<number | null>(null);
-  const sliderId = useId();
+  const [ref, width] = useChartWidth();
   const [from, to] = domain;
   const plotWidth = Math.max(120, width - MARGIN.left - MARGIN.right);
   const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
@@ -93,13 +91,12 @@ export function TimeChart({
   });
 
   const times = rows.map((r) => r.t + bucketMs / 2);
-  const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
-    if (rows.length === 0) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    const t = from + ((event.clientX - box.left - MARGIN.left) / plotWidth) * (to - from);
-    setActive(nearestIndex(times, t));
-  };
-  const activeRow = active === null ? null : (rows[active] ?? null);
+  const { active, plot, scrubber } = useChartCursor((pointerX) => {
+    if (rows.length === 0) return null;
+    const t = from + ((pointerX - MARGIN.left) / plotWidth) * (to - from);
+    return nearestIndex(times, t);
+  });
+  const activeRow = active === null ? null : rows[Math.min(active, rows.length - 1)];
   const tooltipLeft = activeRow
     ? Math.min(Math.max(x(activeRow.t + bucketMs / 2), 90), width - 90)
     : 0;
@@ -132,9 +129,8 @@ export function TimeChart({
         <svg
           width={width}
           height={HEIGHT}
-          className="block touch-none select-none"
-          onPointerMove={onPointerMove}
-          onPointerLeave={() => setActive(null)}
+          className="block max-w-full touch-pan-y touch-pinch-zoom select-none"
+          {...plot}
           aria-hidden="true"
         >
           {yTicks.map((tick) => (
@@ -247,35 +243,19 @@ export function TimeChart({
           </div>
         ) : null}
       </div>
-      {rows.length > 0 ? (
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <label htmlFor={sliderId} className="text-sm text-slate">
-            Step through
-          </label>
-          <input
-            id={sliderId}
-            type="range"
-            min={0}
-            max={rows.length - 1}
-            step={1}
-            value={active ?? rows.length - 1}
-            aria-valuetext={
-              activeRow
-                ? `${formatTime(activeRow.t)}: ${series
-                    .map(
-                      (s, i) =>
-                        `${s.label} ${activeRow.values[i] === null ? 'none' : formatValue(activeRow.values[i]!)}`,
-                    )
-                    .join(', ')}`
-                : undefined
-            }
-            onChange={(event) => setActive(Number(event.target.value))}
-            onFocus={() => setActive((a) => a ?? rows.length - 1)}
-            onBlur={() => setActive(null)}
-            className="h-8 min-w-40 flex-1 cursor-pointer accent-canal sm:max-w-72"
-          />
-        </div>
-      ) : null}
+      <ChartScrubber
+        label={`Step through ${label.toLowerCase()}`}
+        count={rows.length}
+        {...scrubber}
+        describePoint={(index) => {
+          const row = rows[index]!;
+          const values = series.map((s, i) => {
+            const value = row.values[i];
+            return `${s.label} ${value == null ? 'none' : formatValue(value)}`;
+          });
+          return `${formatTime(row.t)}: ${values.join(', ')}`;
+        }}
+      />
       <TableView>
         <table className={tableClass}>
           <caption className="sr-only">{tableCaption}</caption>

@@ -139,6 +139,23 @@ schemas (plain constants live in `reliability-constants.ts` and `fault-scenarios
 fault injector and its configuration, the banner itself, the metrics service and
 `summariseRequests`, the IndexedDB telemetry store and the dashboard.
 
+### Phase 7 chart controls
+
+Compared with Phase 6 (`290ebb9`) using Node 22.23.5, Next.js 16.4.6 and the same `/Stopover`
+static demo build, the marketplace routes and engineering index have identical first-load JS
+sizes. The chart changes add 364 gzip bytes to Experiments and 325 gzip bytes to Reliability.
+
+| Route                       | Phase 6 gzip (bytes) | Phase 7 gzip (bytes) |
+| --------------------------- | -------------------- | -------------------- |
+| `/`                         | 215,358              | 215,358              |
+| `/engineering/`             | 181,807              | 181,807              |
+| `/engineering/experiments/` | 215,023              | 215,387              |
+| `/engineering/reliability/` | 209,805              | 210,130              |
+
+Each dashboard's slider label appears only in that dashboard's first-load chunks. The
+[feature boundaries ADR](adr/0007-feature-boundaries.md) records how the dashboards share the
+chart controls within the web application.
+
 ## Experimentation (Phase 3)
 
 ```mermaid

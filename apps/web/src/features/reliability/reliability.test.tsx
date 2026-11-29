@@ -308,8 +308,9 @@ describe('ReliabilityDashboard', () => {
 
   it('reads measured metrics through the contract and shows the objectives, sources and disclaimer', async () => {
     const snapshot = snapshotOf([
-      ...Array.from({ length: 50 }, (_, i) => record('searchStays', i)),
-      record('searchStays', 1, 'error', 'NOT_AVAILABLE'),
+      record('searchStays', 0),
+      ...Array.from({ length: 49 }, (_, i) => record('searchStays', 10 + i * 2)),
+      record('searchStays', 11, 'error', 'NOT_AVAILABLE'),
     ]);
     const getReliabilitySnapshot = vi.fn(() => Promise.resolve(snapshot));
     render(
@@ -332,6 +333,14 @@ describe('ReliabilityDashboard', () => {
     ).toBeGreaterThan(0);
     const explainer = screen.getByRole('region', { name: /Three words/ });
     expect(within(explainer).getByText(/51 of 51: 100.00%/)).toBeVisible();
+    // The newest record is alone in its bucket and sits on the current bucket's start.
+    const chart = screen.getByRole('img', { name: /^Search latency over time/ });
+    const svg = chart.querySelector('svg')!;
+    const newest = Math.max(
+      ...Array.from(svg.querySelectorAll('circle'), (marker) => Number(marker.getAttribute('cx'))),
+    );
+    expect(newest).toBeGreaterThan(0);
+    expect(newest).toBeLessThanOrEqual(Number(svg.getAttribute('width')) - 16);
   });
 
   it('asks for the local API source through the same contract and shows the answer', async () => {

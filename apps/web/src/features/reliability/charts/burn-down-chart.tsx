@@ -2,15 +2,16 @@
 
 import { DAY_MS } from '@stopover/domain';
 import { cx } from '@stopover/ui';
-import { useId, useState, type PointerEvent } from 'react';
+import { ChartScrubber, useChartCursor, useChartWidth } from '@/lib/interactive-chart';
 import { day, dayTime, percent } from '../copy';
 import type { AlertLogEntry, BurnDownPoint } from '../model';
 import { tableClass, TableView, tdClass, thClass } from '../components/parts';
-import { nearestIndex, niceTicks, useElementWidth } from './scale';
+import { nearestIndex, niceTicks } from './scale';
 
 const PLOT_HEIGHT = 200;
 const STRIP = 14;
 const MARGIN = { top: 18, right: 16, left: 52 };
+const TOOLTIP_HALF_WIDTH = 104;
 
 export interface ChartIncident {
   number: number;
@@ -40,9 +41,7 @@ export function BurnDownChart({
   alerts: readonly AlertLogEntry[];
   summary: string;
 }) {
-  const [ref, width] = useElementWidth<HTMLDivElement>(320);
-  const [active, setActive] = useState<number | null>(null);
-  const sliderId = useId();
+  const [ref, width] = useChartWidth();
   const plotWidth = Math.max(160, width - MARGIN.left - MARGIN.right);
   const lowest = Math.min(0, ...points.map((p) => p.remaining));
   const yMin = lowest < 0 ? Math.floor(lowest * 4) / 4 : -0.1;
@@ -50,7 +49,7 @@ export function BurnDownChart({
   const y = (v: number) => MARGIN.top + ((1 - v) / (1 - yMin)) * PLOT_HEIGHT;
   const yTicks = niceTicks(Math.max(yMin, -1), 1, 4).filter((v) => v >= yMin);
   const days = Math.round((to - from) / DAY_MS);
-  const dayStep = days > 14 ? 7 : days > 7 ? 2 : 1;
+  const dayStep = (days > 14 ? 7 : days > 7 ? 2 : 1) * (width < 480 ? 2 : 1);
   const xTicks: number[] = [];
   for (let t = from; t <= to; t += dayStep * DAY_MS) xTicks.push(t);
   const stripTop = MARGIN.top + PLOT_HEIGHT + 30;
@@ -61,15 +60,19 @@ export function BurnDownChart({
   const last = points.at(-1);
   const times = points.map((p) => p.t);
 
-  const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const t = from + ((event.clientX - box.left - MARGIN.left) / plotWidth) * (to - from);
-    setActive(nearestIndex(times, t));
-  };
-  const point = active === null ? null : (points[active] ?? null);
+  const { active, plot, scrubber } = useChartCursor((pointerX) => {
+    if (points.length === 0) return null;
+    const t = from + ((pointerX - MARGIN.left) / plotWidth) * (to - from);
+    return nearestIndex(times, t);
+  });
+  const point = active === null ? null : points[Math.min(active, points.length - 1)];
   const firingAt = (t: number) =>
     alerts.filter((a) => a.firedAt <= t && (a.resolvedAt === null || a.resolvedAt > t));
-  const tooltipLeft = point ? Math.min(Math.max(x(point.t), 100), width - 100) : 0;
+  const alertText = (alert: AlertLogEntry) =>
+    `${alert.severity === 'page' ? 'Paging' : 'Ticket'}: ${alert.label.toLowerCase()}`;
+  const tooltipLeft = point
+    ? Math.min(Math.max(x(point.t), TOOLTIP_HALF_WIDTH), width - TOOLTIP_HALF_WIDTH)
+    : 0;
   const dailyRows = points.filter((p, i) => i === points.length - 1 || (p.t - from) % DAY_MS === 0);
 
   const strips = [
@@ -99,9 +102,8 @@ export function BurnDownChart({
         <svg
           width={width}
           height={height}
-          className="block touch-none select-none"
-          onPointerMove={onPointerMove}
-          onPointerLeave={() => setActive(null)}
+          className="block max-w-full touch-pan-y touch-pinch-zoom select-none"
+          {...plot}
           aria-hidden="true"
         >
           {incidents.map((incident) => (
@@ -250,32 +252,23 @@ export function BurnDownChart({
             <p className="text-slate tabular">{dayTime(point.t)}</p>
             {firingAt(point.t).map((a) => (
               <p key={`${a.ruleId}-${a.firedAt}`} className="text-ink">
-                {a.severity === 'page' ? 'Paging' : 'Ticket'}: {a.label.toLowerCase()}
+                {alertText(a)}
               </p>
             ))}
           </div>
         ) : null}
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <label htmlFor={sliderId} className="text-sm text-slate">
-          Step through the hours
-        </label>
-        <input
-          id={sliderId}
-          type="range"
-          min={0}
-          max={Math.max(0, points.length - 1)}
-          step={1}
-          value={active ?? points.length - 1}
-          aria-valuetext={
-            point ? `${dayTime(point.t)}: ${percent(point.remaining, 1)} left` : undefined
-          }
-          onChange={(event) => setActive(Number(event.target.value))}
-          onFocus={() => setActive((a) => a ?? points.length - 1)}
-          onBlur={() => setActive(null)}
-          className="h-8 min-w-40 flex-1 cursor-pointer accent-canal sm:max-w-72"
-        />
-      </div>
+      <ChartScrubber
+        label="Step through the hours"
+        count={points.length}
+        {...scrubber}
+        describePoint={(index) => {
+          const point = points[index]!;
+          const firing = firingAt(point.t).map(alertText);
+          const alertsText = firing.length > 0 ? `. Active alerts: ${firing.join('. ')}` : '';
+          return `${dayTime(point.t)}: ${percent(point.remaining, 1)} left${alertsText}`;
+        }}
+      />
       <TableView summary="Show budget left at the end of each day">
         <table className={tableClass}>
           <caption className="sr-only">Error budget left at the end of each day</caption>

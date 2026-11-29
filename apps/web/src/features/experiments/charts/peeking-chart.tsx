@@ -1,11 +1,10 @@
 'use client';
 
 import { formatCount, type CumulativeView, type Look } from '@stopover/experimentation';
-import { useId, useState, type PointerEvent } from 'react';
+import { ChartScrubber, useChartCursor, useChartWidth } from '@/lib/interactive-chart';
 import { pointsInterval, pValue } from '../copy';
 import { tableClass, tdClass, thClass, TableView } from '../components/parts';
 import { niceTicks } from './interval-chart';
-import { useElementWidth } from './use-element-width';
 
 const HEIGHT = 240;
 const MARGIN = { top: 16, right: 16, bottom: 40, left: 52 };
@@ -22,9 +21,7 @@ function pOf(look: Look): number | null {
  * planned sample, so a short run shows how far it is from the plan.
  */
 export function PeekingChart({ view, alpha }: { view: CumulativeView; alpha: number }) {
-  const [ref, width] = useElementWidth<HTMLDivElement>(720);
-  const [active, setActive] = useState<number | null>(null);
-  const sliderId = useId();
+  const [ref, width] = useChartWidth();
   const looks = view.looks;
   const last = looks.at(-1);
   const xMax = Math.max(last?.participants ?? 0, view.plannedTotal, 1);
@@ -53,26 +50,23 @@ export function PeekingChart({ view, alpha }: { view: CumulativeView; alpha: num
       ? 'No participants yet.'
       : `${looks.length} looks from ${formatCount(looks[0]!.participants)} to ${formatCount(last!.participants)} participants. The p-value was below ${alpha} at ${crossings} of them${finalP === null ? '' : ` and is ${pValue(finalP)} at the last`}. Planned sample: ${formatCount(view.plannedTotal)}${view.plannedAt === null ? ', not reached in this run' : `, reached at ${formatCount(view.plannedAt)}`}.`;
 
-  const nearest = (clientX: number, left: number) => {
-    const n = ((clientX - left - MARGIN.left) / plotWidth) * xMax;
+  const { active, plot, scrubber } = useChartCursor((pointerX) => {
+    if (looks.length === 0) return null;
+    const n = ((pointerX - MARGIN.left) / plotWidth) * xMax;
     let best = 0;
     looks.forEach((look, i) => {
       if (Math.abs(look.participants - n) < Math.abs(looks[best]!.participants - n)) best = i;
     });
     return best;
-  };
-  const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
-    if (looks.length === 0) return;
-    setActive(nearest(event.clientX, event.currentTarget.getBoundingClientRect().left));
-  };
-  const activeLook = active === null ? null : (looks[active] ?? null);
+  });
+  const activeLook = active === null ? null : looks[Math.min(active, looks.length - 1)];
   const activeP = activeLook ? pOf(activeLook) : null;
   const tooltipLeft = activeLook
     ? Math.min(Math.max(x(activeLook.participants), 90), width - 90)
     : 0;
 
   return (
-    <figure>
+    <figure className="min-w-0">
       <ul className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate" aria-hidden="true">
         <li className="flex items-center gap-2">
           <span className="h-0.5 w-4 rounded-full bg-ink" /> p-value of this run
@@ -91,9 +85,8 @@ export function PeekingChart({ view, alpha }: { view: CumulativeView; alpha: num
         <svg
           width={width}
           height={HEIGHT}
-          className="block touch-none select-none"
-          onPointerMove={onPointerMove}
-          onPointerLeave={() => setActive(null)}
+          className="block max-w-full touch-pan-y touch-pinch-zoom select-none"
+          {...plot}
           aria-hidden="true"
         >
           {/* Region below α: where a peeker would declare a winner. */}
@@ -222,30 +215,15 @@ export function PeekingChart({ view, alpha }: { view: CumulativeView; alpha: num
           </div>
         ) : null}
       </div>
-      {looks.length > 0 ? (
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <label htmlFor={sliderId} className="text-sm text-slate">
-            Step through the looks
-          </label>
-          <input
-            id={sliderId}
-            type="range"
-            min={0}
-            max={looks.length - 1}
-            step={1}
-            value={active ?? looks.length - 1}
-            aria-valuetext={
-              activeLook
-                ? `${formatCount(activeLook.participants)} participants, ${activeLook.pValue.defined ? pValue(activeLook.pValue.value) : 'p not defined'}`
-                : undefined
-            }
-            onChange={(event) => setActive(Number(event.target.value))}
-            onFocus={() => setActive((a) => a ?? looks.length - 1)}
-            onBlur={() => setActive(null)}
-            className="h-8 min-w-40 flex-1 cursor-pointer accent-canal sm:max-w-72"
-          />
-        </div>
-      ) : null}
+      <ChartScrubber
+        label="Step through the looks"
+        count={looks.length}
+        {...scrubber}
+        describePoint={(index) => {
+          const look = looks[index]!;
+          return `${formatCount(look.participants)} participants, ${look.pValue.defined ? pValue(look.pValue.value) : 'p not defined'}`;
+        }}
+      />
       <TableView summary="Show every look">
         <table className={tableClass}>
           <caption className="sr-only">

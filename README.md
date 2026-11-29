@@ -7,6 +7,8 @@ cancel it in Trips. All properties, prices, reviews and reservations are fiction
 The static demo runs in the browser. Local mode uses the same frontend with a NestJS API,
 PostgreSQL and Redis so you can verify transactional booking and measure the search cache.
 
+[Open the live demo](https://stopover.oguzgur.com/)
+
 ## Quick start
 
 Use Node **22.22.3 or newer on the Node 22 line** and **pnpm 10.28.0**. Run commands from the
@@ -18,7 +20,7 @@ pnpm install --frozen-lockfile
 
 ### Backend-free demo
 
-In a fresh terminal, build and serve the same static export used for GitHub Pages. The web app
+In a fresh terminal, build and serve the same static export used by the live demo. The web app
 defaults to demo mode.
 
 ```sh
@@ -61,7 +63,12 @@ commands. Use `docker compose stop` to stop the containers and keep local reserv
 
 ## Publish the static demo
 
-If you decide to publish, wait until the **Publish static demo** workflow is on `main`.
+The live demo is deployed from `main` to Vercel Hobby as a static site. The Vercel project uses
+the repository root, the **Other** preset, `pnpm install --frozen-lockfile`, the build command
+`pnpm build:web` and the output directory `apps/web/out`. It sets
+`NEXT_PUBLIC_STOPOVER_MODE=demo` and serves the export from the root of the domain.
+
+### Optional GitHub Pages deployment
 
 1. In the repository’s **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
    [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow)

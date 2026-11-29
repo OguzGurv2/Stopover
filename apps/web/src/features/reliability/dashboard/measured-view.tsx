@@ -48,7 +48,9 @@ function MeasuredCharts({
   const from =
     Math.floor(Math.max(first, now - MEASURED_CHART_SPAN_MS) / snapshot.bucketMs) *
     snapshot.bucketMs;
-  const to = Math.max(now, from + 60_000);
+  // The newest point is drawn at its bucket's midpoint, which can be after now.
+  const bucketEnd = (Math.floor(now / snapshot.bucketMs) + 1) * snapshot.bucketMs;
+  const to = Math.max(bucketEnd, from + 60_000);
   const latency = latencyRows(data?.buckets ?? [], from);
   const errors = errorRateRows(data?.buckets ?? [], from);
   const target =
