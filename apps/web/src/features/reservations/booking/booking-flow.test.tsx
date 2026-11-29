@@ -159,14 +159,41 @@ describe('BookingFlow', () => {
     expect(calls[1]!.options.idempotencyKey).not.toBe(calls[0]!.options.idempotencyKey);
   });
 
-  it('retries a timed-out attempt with the same idempotency key', async () => {
+  it('after a timeout, says the reservation may be saved and checks with the same key', async () => {
     const original = price(9_000);
     const keys: string[] = [];
     const createReservation = vi.fn(
       (input: CreateReservationInput, options: CreateReservationOptions) => {
         keys.push(options.idempotencyKey);
         return keys.length === 1
-          ? Promise.reject(new ServiceError('TIMEOUT', 'The request timed out.'))
+          ? Promise.reject(new ServiceError('TIMEOUT', 'No answer within 4 seconds.'))
+          : Promise.resolve(reservationFor(input, original));
+      },
+    );
+    renderFlow(
+      fakePlatform({
+        marketplace: { checkAvailability: vi.fn(() => Promise.resolve(availability(original))) },
+        reservations: { createReservation },
+      }),
+    );
+    await userEvent.click(await screen.findByRole('button', { name: /Confirm reservation/ }));
+    expect(await screen.findByText('No answer yet: your reservation may be saved')).toBeVisible();
+    expect(screen.getByText(/you end up with one reservation, never two/)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Check and finish reservation' }));
+    await screen.findByRole('heading', { name: 'Reserved' });
+    expect(screen.getByText('Confirmed after a timeout')).toBeVisible();
+    expect(keys).toHaveLength(2);
+    expect(keys[1]).toBe(keys[0]);
+  });
+
+  it('retries an outage with the same idempotency key, without a timeout note', async () => {
+    const original = price(9_000);
+    const keys: string[] = [];
+    const createReservation = vi.fn(
+      (input: CreateReservationInput, options: CreateReservationOptions) => {
+        keys.push(options.idempotencyKey);
+        return keys.length === 1
+          ? Promise.reject(new ServiceError('UNAVAILABLE', 'The service is not responding.'))
           : Promise.resolve(reservationFor(input, original));
       },
     );
@@ -180,7 +207,7 @@ describe('BookingFlow', () => {
     expect(await screen.findByText(/Trying again is safe/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await screen.findByRole('heading', { name: 'Reserved' });
-    expect(keys).toHaveLength(2);
+    expect(screen.queryByText('Confirmed after a timeout')).toBeNull();
     expect(keys[1]).toBe(keys[0]);
   });
 

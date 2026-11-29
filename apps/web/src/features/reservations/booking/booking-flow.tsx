@@ -33,9 +33,11 @@ import {
 import { bookingReference, formatLongDate, formatStayDates, money, plural } from '@/lib/format';
 import { BOOKING_PARAM, routes } from '@/lib/routes';
 import {
+  CALL_POLICIES,
   getParticipantId,
   isAbortError,
   randomUuid,
+  RETRY_DEFAULTS,
   useServices,
   useToday,
   useTrack,
@@ -76,7 +78,14 @@ type SubmitError =
   | { kind: 'price-changed'; previous: number; price: Price }
   | { kind: 'gone'; message: string }
   | { kind: 'retryable'; message: string }
+  /** No answer in time: the reservation may or may not exist. */
+  | { kind: 'uncertain' }
   | { kind: 'failed'; messages: { fieldId?: string; message: string }[] };
+
+/** What the guest waited through before "no answer", from the platform's policy. */
+const BOOKING_ATTEMPTS = RETRY_DEFAULTS.maxRetries + 1;
+const BOOKING_DEADLINE_S =
+  (CALL_POLICIES['reservations.createReservation']?.deadlineMs ?? 0) / 1000;
 
 function toServiceError(error: unknown): ServiceError {
   return ServiceError.is(error)
@@ -90,6 +99,11 @@ function toServiceError(error: unknown): ServiceError {
  * Idempotency: one key per booking attempt, created on the first confirm and reused for every
  * retry of that same attempt (after a timeout or outage), so a retry can never book twice.
  * Accepting a changed price is a new attempt with a new key, because the payload changed.
+ *
+ * Timeouts: the platform already retried with the same key. If there is still no answer, the
+ * reservation may or may not have been saved, and the page says exactly that. "Check and
+ * finish" sends the same request again: it returns the saved reservation, or makes it once.
+ * The confirmation then says it came after a timeout.
  */
 export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
   const params = useSearchParams();
@@ -105,7 +119,10 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
   /** A newer total reported by PRICE_CHANGED, for the request it belongs to. */
   const [repriced, setRepriced] = useState<{ key: string; price: Price } | null>(null);
   const [confirmed, setConfirmed] = useState<Reservation | null>(null);
+  /** The confirmed reservation came back only after an earlier TIMEOUT of the same attempt. */
+  const [afterTimeout, setAfterTimeout] = useState(false);
   const attemptKey = useRef<string | null>(null);
+  const timedOut = useRef(false);
   const confirmedHeading = useRef<HTMLHeadingElement>(null);
 
   const roomTypeId = params.get(BOOKING_PARAM.room) ?? '';
@@ -196,7 +213,8 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
     if (phase.kind !== 'review' || !request || submitting) return;
     attemptKey.current ??= randomUuid();
     setSubmitting(true);
-    setSubmitError(null);
+    // An unanswered attempt stays on screen while it is checked again.
+    setSubmitError((previous) => (previous?.kind === 'uncertain' ? previous : null));
     try {
       const reservation = await services.reservations.createReservation(
         {
@@ -221,6 +239,8 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
         },
       });
       attemptKey.current = null;
+      setAfterTimeout(timedOut.current);
+      timedOut.current = false;
       setConfirmed(reservation);
     } catch (raw) {
       const error = toServiceError(raw);
@@ -229,6 +249,7 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
           const details = priceChangedDetailsSchema.safeParse(error.details);
           if (details.success) {
             attemptKey.current = null; // the guest must confirm a different payload
+            timedOut.current = false;
             setSubmitError({
               kind: 'price-changed',
               previous: phase.price.totalCents,
@@ -251,6 +272,10 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
           });
           break;
         case 'TIMEOUT':
+          // Keep the key. The request may have been saved without the answer reaching us.
+          timedOut.current = true;
+          setSubmitError({ kind: 'uncertain' });
+          break;
         case 'UNAVAILABLE':
           // Keep the key: retrying the same attempt is safe and cannot book twice.
           setSubmitError({ kind: 'retryable', message: error.message });
@@ -277,7 +302,12 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
 
   if (phase.kind === 'confirmed') {
     return (
-      <Confirmation reservation={phase.reservation} stay={stay} headingRef={confirmedHeading} />
+      <Confirmation
+        reservation={phase.reservation}
+        stay={stay}
+        headingRef={confirmedHeading}
+        afterTimeout={afterTimeout}
+      />
     );
   }
 
@@ -470,6 +500,23 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
                     cannot end up with two reservations.
                   </InlineMessage>
                 ) : null}
+                {submitError?.kind === 'uncertain' ? (
+                  <InlineMessage
+                    tone="caution"
+                    title="No answer yet: your reservation may be saved"
+                  >
+                    <p>
+                      We sent your request {BOOKING_ATTEMPTS} times and waited {BOOKING_DEADLINE_S}{' '}
+                      seconds each time without an answer, so we cannot tell whether it went
+                      through.
+                    </p>
+                    <p className="mt-1">
+                      Checking again sends the same request. If the reservation was saved, you get
+                      it back; if not, it is made now. Either way you end up with one reservation,
+                      never two.
+                    </p>
+                  </InlineMessage>
+                ) : null}
               </div>
               {submitError?.kind === 'gone' || submitError?.kind === 'failed' ? (
                 <div className="mt-4">
@@ -497,12 +544,16 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
                   onClick={() => void confirm()}
                 >
                   {submitting
-                    ? 'Reserving…'
+                    ? submitError?.kind === 'uncertain'
+                      ? 'Checking…'
+                      : 'Reserving…'
                     : submitError?.kind === 'retryable'
                       ? 'Try again'
-                      : phase.kind === 'review'
-                        ? `Confirm reservation, ${money(phase.price.totalCents)}`
-                        : 'Checking the price…'}
+                      : submitError?.kind === 'uncertain'
+                        ? 'Check and finish reservation'
+                        : phase.kind === 'review'
+                          ? `Confirm reservation, ${money(phase.price.totalCents)}`
+                          : 'Checking the price…'}
                 </Button>
               )}
               <p className="mt-2 text-center text-xs text-slate">
@@ -520,10 +571,12 @@ function Confirmation({
   reservation,
   stay,
   headingRef,
+  afterTimeout,
 }: {
   reservation: Reservation;
   stay: BookingStay;
   headingRef: RefObject<HTMLHeadingElement | null>;
+  afterTimeout: boolean;
 }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
@@ -539,6 +592,12 @@ function Confirmation({
         <span className="tabular font-medium text-ink">{bookingReference(reservation.id)}</span>. It
         is saved in this browser and listed under your trips.
       </p>
+      {afterTimeout ? (
+        <InlineMessage className="mt-4" tone="info" title="Confirmed after a timeout">
+          The earlier answers did not arrive in time, so the same request was sent again with the
+          same reference. It returned this reservation: you have one, not two.
+        </InlineMessage>
+      ) : null}
       <Ticket
         className="mt-6"
         labelledBy="confirmed-stay"
