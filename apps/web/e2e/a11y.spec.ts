@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, test, useStandInPhotos } from './fixtures';
+import { expect, test, TREATMENT_PARTICIPANT, useStandInPhotos } from './fixtures';
 import { stayDates } from './helpers';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -67,4 +67,41 @@ test('booking review, confirmation, trips and the cancel dialog', async ({ page 
     .click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expectNoViolations(page);
+});
+
+test('engineering index', async ({ page }) => {
+  await page.goto('./engineering/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Engineering' })).toBeVisible();
+  await expectNoViolations(page);
+});
+
+test('experiments dashboard: simulated run, SRM state and the stop dialog', async ({ page }) => {
+  await page.goto('./engineering/experiments/');
+  await expect(page.getByText('Across 400 simulated A/A runs')).toBeVisible();
+  await page.getByText('Show every look').click();
+  await expectNoViolations(page);
+  await page.getByLabel('B exposures lost').fill('8');
+  await expect(page.getByText('Mismatch', { exact: true })).toBeVisible();
+  await expectNoViolations(page);
+  await page.getByRole('button', { name: 'Stop experiment' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expectNoViolations(page);
+});
+
+test.describe('experiments dashboard with demo data', () => {
+  test.use({ participant: TREATMENT_PARTICIPANT });
+
+  test('your demo interactions tab, empty and after an exposure', async ({ page }) => {
+    await page.goto('./engineering/experiments/#your-data');
+    await expect(page.getByText('No exposed participants yet')).toBeVisible();
+    await expectNoViolations(page);
+    await page.goto('./');
+    await expect(
+      page.getByRole('list', { name: 'Search results' }).getByRole('article').first(),
+    ).toHaveAttribute('data-variant', 'total-first');
+    await expectNoViolations(page);
+    await page.goto('./engineering/experiments/#your-data');
+    await expect(page.getByRole('region', { name: 'Funnel after exposure' })).toBeVisible();
+    await expectNoViolations(page);
+  });
 });
