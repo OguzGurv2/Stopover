@@ -10,7 +10,7 @@ import {
 } from '@stopover/contracts';
 import { BAD_EVENT_CODES } from '@stopover/domain';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isAbortError, useServices } from '@/platform';
+import { isAbortError, usePlatform } from '@/platform';
 import { lastGoodPage, rememberPage } from './last-good';
 
 export type SearchStatus = 'loading' | 'ready' | 'error';
@@ -62,7 +62,7 @@ function toServiceError(error: unknown): ServiceError {
  *   old query can never overwrite a newer one.
  * - Pagination is keyset-based: `loadMore` passes the last page's opaque cursor, so results do
  *   not shift or repeat even if availability changes between pages.
- * - `initialPage` is the page pre-rendered at build time for the default query; it is reused
+ * - In demo mode, `initialPage` is the pre-rendered default page; it is reused
  *   instead of fetched again (no dates means no prices and no inventory to go stale).
  * - Stale-result fallback: when the search fails for a system reason (the same failures that
  *   count against the search SLO: unavailable, internal error, timeout) and this tab has
@@ -73,9 +73,10 @@ export function useStaySearch(
   query: SearchQuery,
   options: { initialPage?: SearchResultPage; onSearched?: (page: SearchResultPage) => void } = {},
 ): StaySearch {
-  const services = useServices();
+  const { mode, services } = usePlatform();
   const key = queryKey(query);
-  const initial = options.initialPage && key === DEFAULT_KEY ? options.initialPage : undefined;
+  const cacheKey = mode === 'local' ? `local:${key}` : key;
+  const initial = mode === 'demo' && key === DEFAULT_KEY ? options.initialPage : undefined;
   const [state, setState] = useState<StaySearchState>(() => ({
     status: initial ? 'ready' : 'loading',
     items: initial?.items ?? [],
@@ -111,7 +112,7 @@ export function useStaySearch(
     }));
     services.marketplace.searchStays(queryRef.current, { signal: controller.signal }).then(
       (page) => {
-        rememberPage(key, page);
+        rememberPage(cacheKey, page);
         setState({
           status: 'ready',
           items: page.items,
@@ -128,7 +129,7 @@ export function useStaySearch(
       (error: unknown) => {
         if (isAbortError(error)) return;
         const failure = toServiceError(error);
-        const fallback = BAD_EVENT_CODES.has(failure.code) ? lastGoodPage(key) : undefined;
+        const fallback = BAD_EVENT_CODES.has(failure.code) ? lastGoodPage(cacheKey) : undefined;
         if (fallback) {
           setState({
             status: 'ready',
@@ -147,7 +148,7 @@ export function useStaySearch(
       },
     );
     return () => controller.abort();
-  }, [services, key, attempt]);
+  }, [services, key, cacheKey, attempt]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 

@@ -4,6 +4,8 @@ import type { ServiceInterceptor } from './container';
 import { policyFor, type CallPolicy } from './operations';
 
 export interface ResilienceOptions {
+  /** The local API makes cancellation safe to retry after a lost response. */
+  retryCancellation?: boolean;
   /** Retries after the first attempt. The approved policy is 2. */
   maxRetries?: number;
   baseDelayMs?: number;
@@ -47,6 +49,7 @@ export function backoffDelayMs(
  * attempts, which is the cost of not tracking failure rates across calls.
  */
 export function createResilienceInterceptor({
+  retryCancellation = false,
   maxRetries = RETRY_DEFAULTS.maxRetries,
   baseDelayMs = RETRY_DEFAULTS.baseDelayMs,
   maxDelayMs = RETRY_DEFAULTS.maxDelayMs,
@@ -58,7 +61,9 @@ export function createResilienceInterceptor({
     if (!policy) return proceed();
     const options = call.args[policy.optionsIndex] as CallOptions | undefined;
     const callerSignal = options?.signal;
-    const retries = policy.retry === 'never' ? 0 : maxRetries;
+    const canRetry =
+      policy.retry !== 'never' || (retryCancellation && policy.operation === 'cancelReservation');
+    const retries = canRetry ? maxRetries : 0;
     const limit = deadlineMs(policy);
 
     for (let attempt = 0; ; attempt++) {

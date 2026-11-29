@@ -1,4 +1,4 @@
-import { requestRecordSchema, type RequestRecord } from '@stopover/contracts';
+import { requestRecordSchema, type AppMode, type RequestRecord } from '@stopover/contracts';
 import { openDB, type DBSchema } from 'idb';
 import type { TelemetryStore } from './recorder';
 
@@ -17,8 +17,10 @@ interface TelemetryDb extends DBSchema {
  */
 export async function openTelemetryStore(
   capacity = TELEMETRY_STORE_CAPACITY,
+  mode: AppMode = 'demo',
 ): Promise<TelemetryStore> {
-  const db = await openDB<TelemetryDb>(TELEMETRY_DB_NAME, 1, {
+  const name = mode === 'local' ? `${TELEMETRY_DB_NAME}-local` : TELEMETRY_DB_NAME;
+  const db = await openDB<TelemetryDb>(name, 1, {
     upgrade(database) {
       if (!database.objectStoreNames.contains('requests')) {
         database.createObjectStore('requests', { keyPath: 'id' });

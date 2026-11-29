@@ -1,55 +1,48 @@
-import { ServiceError, type MetricsService, type ServiceContainer } from '@stopover/contracts';
+import { ServiceError, type ServiceContainer } from '@stopover/contracts';
+import { memoRetry } from '../demo/load';
 import { createTelemetryRecorder, type TelemetryRecorder } from '../telemetry/recorder';
 
-/**
- * Local mode talks to the NestJS API over HTTP. Not implemented yet: every call rejects with a
- * clear error, but the object already satisfies `ServiceContainer`, so switching modes is a
- * build-time setting and nothing else.
- *
- * Metrics: `measured-browser` works already (this browser's telemetry, timed around these HTTP
- * calls); `measured-local-api` will be `GET /v1/metrics/reliability` (Phase 5).
- */
+/** The local transport loads on demand, so the static demo never loads its response schemas. */
 export function createHttpContainer(
   apiUrl: string,
   {
     telemetry = createTelemetryRecorder({ openStore: null }),
   }: { telemetry?: TelemetryRecorder } = {},
 ): ServiceContainer {
-  const notImplemented = (): Promise<never> =>
-    Promise.reject(
-      new ServiceError(
-        'UNAVAILABLE',
-        `Local API mode is not implemented yet (configured API: ${apiUrl}). Build with NEXT_PUBLIC_STOPOVER_MODE=demo.`,
-      ),
-    );
+  const load = memoRetry(() =>
+    import('./implementation')
+      .then((module) => module.createHttpServices(apiUrl, telemetry))
+      .catch((cause: unknown) => {
+        throw new ServiceError('UNAVAILABLE', 'Could not load the local API adapter.', { cause });
+      }),
+  );
+
   return {
     marketplace: {
-      searchStays: notImplemented,
-      getStay: notImplemented,
-      checkAvailability: notImplemented,
+      searchStays: async (...args) => (await load()).marketplace.searchStays(...args),
+      getStay: async (...args) => (await load()).marketplace.getStay(...args),
+      checkAvailability: async (...args) => (await load()).marketplace.checkAvailability(...args),
     },
     reservations: {
-      createReservation: notImplemented,
-      cancelReservation: notImplemented,
-      listReservations: notImplemented,
+      createReservation: async (...args) => (await load()).reservations.createReservation(...args),
+      cancelReservation: async (...args) => (await load()).reservations.cancelReservation(...args),
+      listReservations: async (...args) => (await load()).reservations.listReservations(...args),
     },
-    events: { track: notImplemented, list: notImplemented },
+    events: {
+      track: async (...args) => (await load()).events.track(...args),
+      list: async (...args) => (await load()).events.list(...args),
+    },
     experiments: {
-      listExperiments: notImplemented,
-      getExperimentStatus: notImplemented,
-      setExperimentStatus: notImplemented,
+      listExperiments: async (...args) => (await load()).experiments.listExperiments(...args),
+      getExperimentStatus: async (...args) =>
+        (await load()).experiments.getExperimentStatus(...args),
+      setExperimentStatus: async (...args) =>
+        (await load()).experiments.setExperimentStatus(...args),
     },
-    metrics: lazyMetrics(telemetry, apiUrl),
-  };
-}
-
-/** Browser metrics, loaded on first use (only the reliability dashboard asks). */
-function lazyMetrics(telemetry: TelemetryRecorder, apiUrl: string): MetricsService {
-  const load = () =>
-    import('../metrics').then((module) => module.createBrowserMetrics({ telemetry, apiUrl }));
-  return {
-    getReliabilitySnapshot: async (query, options) =>
-      (await load()).getReliabilitySnapshot(query, options),
-    clearMeasurements: async (query, options) => (await load()).clearMeasurements(query, options),
+    metrics: {
+      getReliabilitySnapshot: async (...args) =>
+        (await load()).metrics.getReliabilitySnapshot(...args),
+      clearMeasurements: async (...args) => (await load()).metrics.clearMeasurements(...args),
+    },
   };
 }

@@ -47,15 +47,15 @@ with its own build, documented as distinct from the modular main app.
 
 ## Risks and mitigations
 
-| Risk                                                                              | Mitigation                                                                                                                                                                                                            |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Demo and local modes drift apart                                                  | Shared contracts and domain; the same adapter test suite runs against both (Phase 5); API responses schema-checked                                                                                                    |
-| API inventory window vs derived inventory                                         | Domain rule: check-out within 180 days of today. The API must hold rows for at least that window from the current date, not just the seed date (decision needed in Phase 5: lazy materialisation or scheduled top-up) |
-| Static export limits (no per-request rendering, dynamic routes need known params) | Pre-render the landing and details shells; fetch data client-side; decide in Phase 2 between `generateStaticParams` for the 96 stays or a query-parameter route                                                       |
-| Catalog size in the browser (about 0.5 MB of JSON, mostly reviews)                | Load the catalog lazily inside the demo adapter; split reviews from the search payload                                                                                                                                |
-| Misleading statistics                                                             | Guardrails encoded in the analysis code, not only in copy; tests for each edge case                                                                                                                                   |
-| New major versions (Next 16, NestJS 12, TS 6, Vitest 5)                           | Versions checked against peer ranges and pinned by the lockfile ([dependency-versions.md](dependency-versions.md))                                                                                                    |
-| Scope creep in dashboards                                                         | Minimum viable scope above is the bar; stretch only after Phase 6                                                                                                                                                     |
+| Risk                                                                              | Mitigation                                                                                                                                                      |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Demo and local modes drift apart                                                  | Shared contracts and domain; the same adapter test suite runs against both (Phase 5); API responses schema-checked                                              |
+| API inventory window vs derived inventory                                         | Domain rule: check-out within 180 days of today. Seed the window and top up the missing nights when the API starts.                                             |
+| Static export limits (no per-request rendering, dynamic routes need known params) | Pre-render the landing and details shells; fetch data client-side; decide in Phase 2 between `generateStaticParams` for the 96 stays or a query-parameter route |
+| Catalog size in the browser (about 0.5 MB of JSON, mostly reviews)                | Load the catalog lazily inside the demo adapter; split reviews from the search payload                                                                          |
+| Misleading statistics                                                             | Guardrails encoded in the analysis code, not only in copy; tests for each edge case                                                                             |
+| New major versions (Next 16, NestJS 12, TS 6, Vitest 5)                           | Versions checked against peer ranges and pinned by the lockfile ([dependency-versions.md](dependency-versions.md))                                              |
+| Scope creep in dashboards                                                         | Minimum viable scope above is the bar; stretch only after Phase 6                                                                                               |
 
 ## Definition of done mapping
 
@@ -112,3 +112,15 @@ timeouts reconciled with the same idempotency key; the failure banner;
 [reliability-scenarios.md](reliability-scenarios.md); Playwright and axe coverage for every
 scenario. Contract changes: `MetricsService` on `ServiceContainer`, reliability schemas and
 constants, `API_ROUTES.reliabilitySnapshot` for Phase 5.
+
+## Phase 5 status
+
+Local mode uses a NestJS API, Prisma migrations and deterministic Postgres inventory. Booking
+and cancellation update inventory and search versions in one transaction. Redis stores versioned
+search pages and stay details. The HTTP adapter keeps browser timings and API metrics separate.
+The live integration suite covers search parity, competing bookings, booking-key replay,
+cancellation, cache invalidation and API timing.
+
+See [ADR 0004](adr/0004-transactional-reservations.md),
+[ADR 0005](adr/0005-versioned-redis-read-cache.md) and the
+[verification and workload instructions](benchmarks/README.md).

@@ -1,4 +1,4 @@
-import type { RequestRecord } from '@stopover/contracts';
+import type { AppMode, RequestRecord } from '@stopover/contracts';
 
 /** Where records are kept between page loads (IndexedDB), loaded lazily on the first flush. */
 export interface TelemetryStore {
@@ -22,6 +22,7 @@ export interface TelemetryRecorder {
 }
 
 export interface TelemetryRecorderOptions {
+  mode?: AppMode;
   /** Records kept in memory. */
   capacity?: number;
   flushDelayMs?: number;
@@ -37,9 +38,10 @@ export const TELEMETRY_MEMORY_CAPACITY = 2_000;
  * the persistence code (with `idb`) is only downloaded when the first batch is written.
  */
 export function createTelemetryRecorder({
+  mode = 'demo',
   capacity = TELEMETRY_MEMORY_CAPACITY,
   flushDelayMs = 1_000,
-  openStore = defaultOpenStore(),
+  openStore = defaultOpenStore(mode),
 }: TelemetryRecorderOptions = {}): TelemetryRecorder {
   let ring: RequestRecord[] = [];
   let pending: RequestRecord[] = [];
@@ -107,7 +109,7 @@ export function createTelemetryRecorder({
   };
 }
 
-function defaultOpenStore(): (() => Promise<TelemetryStore>) | null {
+function defaultOpenStore(mode: AppMode): (() => Promise<TelemetryStore>) | null {
   if (typeof indexedDB === 'undefined') return null;
-  return () => import('./persist').then((module) => module.openTelemetryStore());
+  return () => import('./persist').then((module) => module.openTelemetryStore(undefined, mode));
 }

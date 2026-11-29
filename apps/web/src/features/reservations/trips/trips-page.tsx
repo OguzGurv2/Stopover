@@ -124,8 +124,9 @@ export function TripsPage({ stays }: { stays: Readonly<Record<string, TripStay>>
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:py-8">
       <h1 className="display-tight text-4xl text-ink sm:text-5xl">Your trips</h1>
       <p className="mt-2 max-w-[62ch] text-slate">
-        Reservations made in this browser. They are fictional and tied to an anonymous ID stored
-        here, not to an account, so they do not follow you to another browser.
+        {platform.mode === 'local'
+          ? 'The local API stores your fictional reservations under the anonymous ID held in this browser.'
+          : 'Reservations made in this browser. They are fictional and tied to an anonymous ID stored here, not to an account, so they do not follow you to another browser.'}
       </p>
 
       {storage === 'memory' ? (

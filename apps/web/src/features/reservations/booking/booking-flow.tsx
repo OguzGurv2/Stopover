@@ -38,7 +38,7 @@ import {
   isAbortError,
   randomUuid,
   RETRY_DEFAULTS,
-  useServices,
+  usePlatform,
   useToday,
   useTrack,
 } from '@/platform';
@@ -107,7 +107,7 @@ function toServiceError(error: unknown): ServiceError {
  */
 export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
   const params = useSearchParams();
-  const services = useServices();
+  const { services, mode } = usePlatform();
   const today = useToday();
   const track = useTrack();
   const [submitting, setSubmitting] = useState(false);
@@ -307,6 +307,7 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
         stay={stay}
         headingRef={confirmedHeading}
         afterTimeout={afterTimeout}
+        localMode={mode === 'local'}
       />
     );
   }
@@ -459,7 +460,8 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
                 </h2>
                 <p className="mt-1 text-sm text-ink">
                   This is a demo with fictional stays: nothing is charged and no personal details
-                  are collected. The reservation is saved in this browser under an anonymous ID.
+                  are collected. The reservation is saved{' '}
+                  {mode === 'local' ? 'by the local API' : 'in this browser'} under an anonymous ID.
                 </p>
               </div>
             </section>
@@ -572,11 +574,13 @@ function Confirmation({
   stay,
   headingRef,
   afterTimeout,
+  localMode,
 }: {
   reservation: Reservation;
   stay: BookingStay;
   headingRef: RefObject<HTMLHeadingElement | null>;
   afterTimeout: boolean;
+  localMode: boolean;
 }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
@@ -590,7 +594,7 @@ function Confirmation({
       <p className="mt-2 text-lg text-slate">
         Booking reference{' '}
         <span className="tabular font-medium text-ink">{bookingReference(reservation.id)}</span>. It
-        is saved in this browser and listed under your trips.
+        is saved {localMode ? 'by the local API' : 'in this browser'} and listed under your trips.
       </p>
       {afterTimeout ? (
         <InlineMessage className="mt-4" tone="info" title="Confirmed after a timeout">

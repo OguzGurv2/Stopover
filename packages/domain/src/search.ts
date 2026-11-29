@@ -33,6 +33,12 @@ export interface SearchContext extends DomainContext {
   pageSize?: number;
 }
 
+function destinationTokens(text: string): string[] {
+  return normalizeText(text)
+    .split(/\s+/)
+    .filter((token) => token !== '');
+}
+
 function matchesText(
   tokens: readonly string[],
   accommodation: Accommodation,
@@ -43,6 +49,16 @@ function matchesText(
     `${destination.name} ${destination.country} ${accommodation.neighbourhood} ${accommodation.name}`,
   );
   return tokens.every((token) => haystack.includes(token));
+}
+
+/** A text query can span destinations because it also matches neighbourhoods and stay names. */
+export function matchingDestinationIds(catalog: Catalog, text: string): string[] {
+  const index = indexCatalog(catalog);
+  const tokens = destinationTokens(text);
+  const ids = catalog.accommodations
+    .filter((stay) => matchesText(tokens, stay, requireDestination(index, stay.destinationId)))
+    .map((stay) => stay.destinationId);
+  return [...new Set(ids)].sort();
 }
 
 /** Cheapest room type that fits the party and has a unit free on every night; ties by id. */
@@ -203,9 +219,7 @@ export function searchStays(
     throw new RangeError(`Invalid page size ${pageSize}`);
 
   const index = indexCatalog(catalog);
-  const tokens = normalizeText(q.destination)
-    .split(/\s+/)
-    .filter((t) => t !== '');
+  const tokens = destinationTokens(q.destination);
   const ranked: Ranked[] = [];
 
   for (const accommodation of catalog.accommodations) {

@@ -3,10 +3,8 @@ import type { TelemetryRecorder } from '../telemetry/recorder';
 
 export interface BrowserMetricsOptions {
   telemetry: TelemetryRecorder;
-  /** Serves `measured-local-api` (local mode, Phase 5). Absent: that source is unavailable. */
-  localApi?: MetricsService;
-  /** Local mode's API URL, for the message while `measured-local-api` is not implemented. */
-  apiUrl?: string;
+  /** Serves `measured-local-api` in local mode. */
+  localApi?: Pick<MetricsService, 'getReliabilitySnapshot'>;
   now?: () => number;
 }
 
@@ -18,31 +16,33 @@ export interface BrowserMetricsOptions {
 export function createBrowserMetrics({
   telemetry,
   localApi,
-  apiUrl,
   now = Date.now,
 }: BrowserMetricsOptions): MetricsService {
   const unavailable = () =>
     new ServiceError(
       'UNAVAILABLE',
-      apiUrl === undefined
-        ? 'Measurements from the local API are available in local mode (NEXT_PUBLIC_STOPOVER_MODE=local), which this public demo does not use.'
-        : `Measurements from the local API are not implemented yet (configured API: ${apiUrl}).`,
+      'Measurements from the local API are available in local mode (NEXT_PUBLIC_STOPOVER_MODE=local).',
       { details: { source: 'measured-local-api' } },
     );
   return {
     async getReliabilitySnapshot(query, options) {
+      options?.signal?.throwIfAborted();
       if (query.source === 'measured-local-api') {
         if (!localApi) throw unavailable();
         return localApi.getReliabilitySnapshot(query, options);
       }
       const { browserSnapshot } = await import('./snapshot');
+      const records = await telemetry.list();
       options?.signal?.throwIfAborted();
-      return browserSnapshot(await telemetry.list(), query, now());
+      return browserSnapshot(records, query, now());
     },
     async clearMeasurements(query, options) {
+      options?.signal?.throwIfAborted();
       if (query.source === 'measured-local-api') {
         if (!localApi) throw unavailable();
-        return localApi.clearMeasurements(query, options);
+        throw new ServiceError('UNAVAILABLE', 'Only browser measurements can be cleared.', {
+          details: { source: query.source },
+        });
       }
       await telemetry.clear();
     },

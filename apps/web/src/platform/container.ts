@@ -86,10 +86,13 @@ export function wrapContainer(
  * 3. fault injection: innermost, so injected failures meet the same deadlines and retries as
  *    real ones.
  */
-export function defaultInterceptors(telemetry: TelemetryRecorder): ServiceInterceptor[] {
+export function defaultInterceptors(
+  telemetry: TelemetryRecorder,
+  mode: AppConfig['mode'] = 'demo',
+): ServiceInterceptor[] {
   return [
     createTelemetryInterceptor(telemetry),
-    createResilienceInterceptor(),
+    createResilienceInterceptor({ retryCancellation: mode === 'local' }),
     createFaultInterceptor(),
   ];
 }
@@ -112,8 +115,8 @@ export interface Platform {
 
 /** Picks the adapter for the build's mode and wraps it. Created once per page load. */
 export function createPlatform(config: AppConfig, options: CreatePlatformOptions = {}): Platform {
-  const telemetry = options.telemetry ?? createTelemetryRecorder();
-  const interceptors = options.interceptors ?? defaultInterceptors(telemetry);
+  const telemetry = options.telemetry ?? createTelemetryRecorder({ mode: config.mode });
+  const interceptors = options.interceptors ?? defaultInterceptors(telemetry, config.mode);
   if (config.mode === 'local') {
     return {
       mode: 'local',

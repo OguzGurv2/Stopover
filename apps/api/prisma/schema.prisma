@@ -1,0 +1,157 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/database/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Destination {
+  id             String          @id
+  name           String
+  country        String
+  countryCode    String
+  taxRateBps     Int
+  summary        String
+  position       Int
+  searchVersion  BigInt          @default(0)
+  accommodations Accommodation[]
+}
+
+model Accommodation {
+  id                 String        @id
+  destinationId      String
+  name               String
+  propertyType       String
+  starRating         Int?
+  neighbourhood      String
+  description        String
+  amenities          String[]
+  cancellationPolicy Json
+  cleaningFeeCents   Int
+  checkInFrom        String
+  checkOutUntil      String
+  ratingAverage      Float?
+  reviewCount        Int
+  position           Int
+  destination        Destination   @relation(fields: [destinationId], references: [id])
+  roomTypes          RoomType[]
+  reviews            Review[]
+  reservations       Reservation[]
+
+  @@index([destinationId])
+}
+
+model RoomType {
+  id               String           @id
+  accommodationId  String
+  name             String
+  description      String
+  maxGuests        Int
+  bedConfiguration String
+  sizeSqm          Int
+  baseRateCents    Int
+  baseInventory    Int
+  position         Int
+  accommodation    Accommodation    @relation(fields: [accommodationId], references: [id])
+  inventory        NightInventory[]
+  reservations     Reservation[]
+
+  @@index([accommodationId])
+}
+
+model Review {
+  id                String        @id
+  accommodationId   String
+  reviewerFirstName String
+  travellerType     String
+  rating            Int
+  title             String
+  body              String
+  stayedIn          String
+  publishedOn       DateTime      @db.Date
+  position          Int
+  accommodation     Accommodation @relation(fields: [accommodationId], references: [id])
+
+  @@index([accommodationId, publishedOn, id])
+}
+
+model NightInventory {
+  roomTypeId     String
+  date           DateTime @db.Date
+  initialUnits   Int
+  unitsAvailable Int
+  rateCents      Int
+  roomType       RoomType @relation(fields: [roomTypeId], references: [id])
+
+  @@id([roomTypeId, date])
+  @@index([date])
+}
+
+enum ReservationStatus {
+  confirmed
+  cancelled
+}
+
+model Reservation {
+  id                    String            @id @db.Uuid
+  status                ReservationStatus
+  participantId         String
+  accommodationId       String
+  roomTypeId            String
+  accommodationName     String
+  roomTypeName          String
+  checkIn               DateTime          @db.Date
+  checkOut              DateTime          @db.Date
+  guests                Int
+  price                 Json
+  cancellationPolicy    Json
+  freeCancellationUntil DateTime?         @db.Date
+  createdAt             DateTime          @db.Timestamptz(3)
+  cancelledAt           DateTime?         @db.Timestamptz(3)
+  refundCents           Int?
+  accommodation         Accommodation     @relation(fields: [accommodationId], references: [id])
+  roomType              RoomType          @relation(fields: [roomTypeId], references: [id])
+  idempotencyKey        IdempotencyKey?
+
+  @@index([participantId, createdAt, id])
+  @@index([roomTypeId])
+}
+
+model IdempotencyKey {
+  key           String      @id
+  fingerprint   String
+  reservationId String      @unique @db.Uuid
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+}
+
+model ProductEvent {
+  eventId       String   @id @db.Uuid
+  source        String
+  type          String
+  participantId String
+  experimentKey String?
+  occurredAt    DateTime @db.Timestamptz(3)
+  payload       Json
+
+  @@index([occurredAt, eventId])
+  @@index([source, occurredAt, eventId])
+  @@index([participantId, occurredAt, eventId])
+  @@index([experimentKey, occurredAt, eventId])
+}
+
+enum ExperimentStatus {
+  draft
+  running
+  stopped
+}
+
+model ExperimentOverride {
+  key       String           @id
+  status    ExperimentStatus
+  startedAt DateTime?        @db.Timestamptz(3)
+  stoppedAt DateTime?        @db.Timestamptz(3)
+}

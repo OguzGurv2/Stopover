@@ -12,6 +12,7 @@ export default defineConfig([
     '**/out/**',
     '**/coverage/**',
     '**/next-env.d.ts',
+    'apps/api/src/database/generated/**',
     'fixtures/data/**',
   ]),
 

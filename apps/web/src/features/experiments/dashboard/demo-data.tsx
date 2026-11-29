@@ -23,6 +23,7 @@ const TIME = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 
  */
 export function DemoData({ definition }: { definition: ExperimentDefinition }) {
   const platform = usePlatform();
+  const localMode = platform.mode === 'local';
   const participantId = useParticipantId();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -86,8 +87,9 @@ export function DemoData({ definition }: { definition: ExperimentDefinition }) {
               You, in this experiment
             </h3>
             <p className="mt-1 max-w-[68ch] text-sm text-slate">
-              These numbers come only from events your own clicks recorded in this browser
-              (IndexedDB). Nothing is sent anywhere, and simulated participants are never mixed in.
+              {localMode
+                ? 'These numbers use interaction events recorded by the local API. Your assignment and exposure below belong to this browser.'
+                : 'These numbers come only from events your own clicks recorded in this browser (IndexedDB). Nothing is sent anywhere, and simulated participants are never mixed in.'}
             </p>
           </div>
           <Button variant="secondary" size="sm" onClick={refresh}>
@@ -108,7 +110,9 @@ export function DemoData({ definition }: { definition: ExperimentDefinition }) {
                 : assignment.enrolled
                   ? `${variantName(assignment.variantKey)} (allocation bucket ${assignment.bucket}, variant bucket ${assignment.variantBucket})`
                   : assignment.reason === 'not-running'
-                    ? 'Not enrolled: the experiment is not running in this browser'
+                    ? localMode
+                      ? 'Not enrolled: the experiment is not running on the local API'
+                      : 'Not enrolled: the experiment is not running in this browser'
                     : `Not enrolled: allocation bucket ${assignment.bucket ?? '?'} is outside the allocation`}
             </dd>
           </div>
@@ -171,7 +175,9 @@ export function DemoData({ definition }: { definition: ExperimentDefinition }) {
         </InlineMessage>
       ) : null}
 
-      {analysis ? <AnalysisReport analysis={analysis} source="demo" /> : null}
+      {analysis ? (
+        <AnalysisReport analysis={analysis} source={localMode ? 'local' : 'demo'} />
+      ) : null}
     </div>
   );
 }

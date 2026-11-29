@@ -42,15 +42,15 @@ function MeasuredCharts({
   settings: SloSettings;
 }) {
   const [service, setService] = useState<ReliabilityService>('search');
-  const data = snapshot.services.find((s) => s.service === service)!;
+  const data = snapshot.services.find((s) => s.service === service);
   const now = snapshot.generatedAt;
   const first = snapshot.firstRequestAt ?? now;
   const from =
     Math.floor(Math.max(first, now - MEASURED_CHART_SPAN_MS) / snapshot.bucketMs) *
     snapshot.bucketMs;
   const to = Math.max(now, from + 60_000);
-  const latency = latencyRows(data.buckets, from);
-  const errors = errorRateRows(data.buckets, from);
+  const latency = latencyRows(data?.buckets ?? [], from);
+  const errors = errorRateRows(data?.buckets ?? [], from);
   const target =
     service === 'search' || service === 'reservations'
       ? settings.targets[service].availability
@@ -79,7 +79,7 @@ function MeasuredCharts({
         />
       }
     >
-      {latency.length === 0 ? (
+      {!data || latency.length === 0 ? (
         <p className="text-sm text-slate">
           No {SERVICE_LABEL[service].toLowerCase()} requests in this span. Start the workload or use
           the marketplace.
@@ -143,6 +143,39 @@ function MeasuredCharts({
   );
 }
 
+export function MeasuredReport({
+  snapshot,
+  settings,
+  onSettingsChange,
+}: {
+  snapshot: ReliabilitySnapshot;
+  settings: SloSettings;
+  onSettingsChange: (next: SloSettings) => void;
+}) {
+  const frame = useMemo(() => measuredFrame(snapshot, settings), [snapshot, settings]);
+  const views = useMemo(() => evaluateSlos(snapshot, settings, frame), [snapshot, settings, frame]);
+  const windowNote =
+    snapshot.source === 'measured-browser'
+      ? `Demo time is compressed ${DEMO_TIME_SCALE} times: the window is the last ${duration(frame.windowMs / DEMO_TIME_SCALE)} of measurements, and a rule's hour is its last minute.`
+      : 'Server measurements use elapsed time.';
+  return (
+    <>
+      <AlertPlate plate={plateFor(views)} source={snapshot.source} />
+      <WindowControl settings={settings} onChange={onSettingsChange} note={windowNote} />
+      <SloGrid
+        views={views}
+        frame={frame}
+        source={snapshot.source}
+        settings={settings}
+        onChange={onSettingsChange}
+      />
+      <MeasuredCharts snapshot={snapshot} settings={settings} />
+      <ServiceTable snapshot={snapshot} />
+      <ReservationFailures failures={snapshot.reservationFailures} source={snapshot.source} />
+    </>
+  );
+}
+
 /** Measurements from this browser, the failure scenarios and the workload that drive them. */
 export function MeasuredView({
   snapshot,
@@ -151,6 +184,7 @@ export function MeasuredView({
   onSettingsChange,
   onRefresh,
   onClear,
+  localMode,
 }: {
   snapshot: ReliabilitySnapshot | null;
   error: ServiceError | null;
@@ -158,17 +192,9 @@ export function MeasuredView({
   onSettingsChange: (next: SloSettings) => void;
   onRefresh: () => void;
   onClear: () => void;
+  localMode: boolean;
 }) {
-  const frame = useMemo(
-    () => (snapshot ? measuredFrame(snapshot, settings) : null),
-    [snapshot, settings],
-  );
-  const views = useMemo(
-    () => (snapshot && frame ? evaluateSlos(snapshot, settings, frame) : []),
-    [snapshot, settings, frame],
-  );
   const total = snapshot?.services.reduce((n, s) => n + s.totals.requests, 0) ?? 0;
-  const compressedWindow = duration((settings.windowDays * 86_400_000) / DEMO_TIME_SCALE);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-8">
@@ -190,7 +216,9 @@ export function MeasuredView({
                 ? 'no requests yet.'
                 : `${count(total)} requests from every tab since ${clock(snapshot.firstRequestAt!)} (${duration(snapshot.generatedAt - snapshot.firstRequestAt!)} of data).`}{' '}
             <span className="text-slate">
-              Timed around calls to the in-browser simulated backend.
+              {localMode
+                ? 'Timed in this browser around calls to the local API, including network time and client retries.'
+                : 'Timed around calls to the in-browser simulated backend.'}
             </span>
           </p>
           <Button
@@ -210,28 +238,12 @@ export function MeasuredView({
           </InlineMessage>
         ) : null}
 
-        {snapshot && frame ? (
-          <>
-            <AlertPlate plate={plateFor(views)} source="measured-browser" />
-            <WindowControl
-              settings={settings}
-              onChange={onSettingsChange}
-              note={`Demo time is compressed ${DEMO_TIME_SCALE} times: the window is the last ${compressedWindow} of measurements, and a rule's hour is its last minute.`}
-            />
-            <SloGrid
-              views={views}
-              frame={frame}
-              source="measured-browser"
-              settings={settings}
-              onChange={onSettingsChange}
-            />
-            <MeasuredCharts snapshot={snapshot} settings={settings} />
-            <ServiceTable snapshot={snapshot} />
-            <ReservationFailures
-              failures={snapshot.reservationFailures}
-              source="measured-browser"
-            />
-          </>
+        {snapshot ? (
+          <MeasuredReport
+            snapshot={snapshot}
+            settings={settings}
+            onSettingsChange={onSettingsChange}
+          />
         ) : null}
       </div>
     </div>

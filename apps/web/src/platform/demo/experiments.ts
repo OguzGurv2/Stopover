@@ -5,7 +5,7 @@ import {
   type ExperimentService,
   type ExperimentStatusInfo,
 } from '@stopover/contracts';
-import { EXPERIMENTS } from '@stopover/experimentation';
+import { EXPERIMENTS, transitionExperiment } from '@stopover/experimentation';
 import type { Clock } from '../clock';
 import type { DemoStore } from './store';
 
@@ -71,28 +71,9 @@ export function createDemoExperimentService({
     setExperimentStatus: async (input) => {
       const parsed = setExperimentStatusInputSchema.safeParse(input);
       if (!parsed.success) throw ServiceError.fromZodError(parsed.error);
-      const current = await find(parsed.data.key);
-      const target = parsed.data.status;
-      if (current.status === target) return statusOf(current);
-      const now = clock.now().toISOString();
-      let next: ExperimentStatusInfo;
-      if (target === 'running') {
-        next = { key: current.key, status: 'running', startedAt: now, stoppedAt: null };
-      } else if (target === 'stopped') {
-        if (current.status !== 'running') {
-          throw new ServiceError('VALIDATION_FAILED', 'Only a running experiment can be stopped', {
-            details: { key: current.key, status: current.status },
-          });
-        }
-        next = { ...statusOf(current), status: 'stopped', stoppedAt: now };
-      } else {
-        throw new ServiceError(
-          'VALIDATION_FAILED',
-          'A started experiment cannot go back to draft; define a new experiment instead',
-          { details: { key: current.key, status: current.status } },
-        );
-      }
-      await (await store()).putExperimentStatus(next);
+      const current = statusOf(await find(parsed.data.key));
+      const next = transitionExperiment(current, parsed.data.status, clock.now().toISOString());
+      if (next !== current) await (await store()).putExperimentStatus(next);
       return next;
     },
   };

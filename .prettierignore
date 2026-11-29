@@ -1,5 +1,6 @@
 pnpm-lock.yaml
 fixtures/data/
+apps/api/src/database/generated/
 **/dist/
 **/.next/
 **/out/

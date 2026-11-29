@@ -1,6 +1,8 @@
 import { BRAND } from '@stopover/contracts';
+import { readAppConfig } from '@/platform/config';
 
 export function SiteFooter() {
+  const { mode } = readAppConfig();
   return (
     <footer className="mt-16 border-t border-rule bg-paper">
       <div className="mx-auto grid max-w-6xl gap-4 px-4 py-8 text-sm text-slate sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:px-6">
@@ -17,7 +19,12 @@ export function SiteFooter() {
             Room photos are Unsplash stock images, credited on each stay page; they do not show the
             properties. Building drawings are original illustrations.
           </p>
-          <p>Reservations stay in this browser. No accounts, no personal data, no payments.</p>
+          <p>
+            {mode === 'local'
+              ? 'The local API stores reservations.'
+              : 'Reservations stay in this browser.'}{' '}
+            No accounts, no personal data, no payments.
+          </p>
         </div>
       </div>
     </footer>

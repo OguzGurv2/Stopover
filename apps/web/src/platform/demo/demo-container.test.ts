@@ -293,10 +293,16 @@ describe('demo call behaviour', () => {
 
   it('selects the demo adapter by default and a typed local adapter when asked', async () => {
     expect(createPlatform({ mode: 'demo', apiUrl: 'http://localhost:4000' }).mode).toBe('demo');
-    const local = createPlatform({ mode: 'local', apiUrl: 'http://localhost:4000' });
-    const error = await rejectionOf(local.services.marketplace.searchStays(DEFAULT_SEARCH_QUERY));
-    expect(error.code).toBe('UNAVAILABLE');
-    expect(await local.storageKind()).toBe('server');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Offline'));
+    try {
+      const local = createPlatform({ mode: 'local', apiUrl: 'http://localhost:4000' });
+      const error = await rejectionOf(local.services.marketplace.searchStays(DEFAULT_SEARCH_QUERY));
+      expect(error.code).toBe('UNAVAILABLE');
+      expect(fetchSpy).toHaveBeenCalled();
+      expect(await local.storageKind()).toBe('server');
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 });
 

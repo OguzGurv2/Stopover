@@ -10,7 +10,7 @@ import { Badge, Button, Dialog, IconAlert, InlineMessage, type Tone } from '@sto
 import Link from 'next/link';
 import { routes } from '@/lib/routes';
 import { useState } from 'react';
-import { useExperiments, useServices } from '@/platform';
+import { useExperiments, usePlatform } from '@/platform';
 import { ArmKey } from '../components/parts';
 
 const STATUS: Record<ExperimentStatus, { tone: Tone; label: string }> = {
@@ -27,7 +27,7 @@ const DATE_TIME = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeSt
  * the experiment service has answered.
  */
 export function ExperimentHeader({ definition }: { definition: ExperimentDefinition }) {
-  const services = useServices();
+  const { services, mode } = usePlatform();
   const experiments = useExperiments();
   const live = experiments.definitions.find((d) => d.key === definition.key) ?? null;
   const [confirming, setConfirming] = useState(false);
@@ -140,7 +140,9 @@ export function ExperimentHeader({ definition }: { definition: ExperimentDefinit
             className="self-start rounded-panel border border-rule bg-mist p-4"
           >
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-sm font-medium text-slate">Status in this browser</h2>
+              <h2 className="text-sm font-medium text-slate">
+                {mode === 'local' ? 'Status on the local API' : 'Status in this browser'}
+              </h2>
               {live ? (
                 <Badge tone={STATUS[live.status].tone}>{STATUS[live.status].label}</Badge>
               ) : (
@@ -175,8 +177,9 @@ export function ExperimentHeader({ definition }: { definition: ExperimentDefinit
               ) : null}
             </div>
             <p className="mt-3 text-xs text-slate">
-              Start and stop are stored in this browser only. Other visitors and other browsers keep
-              the configured status.
+              {mode === 'local'
+                ? 'The local API stores changes for all connected browsers.'
+                : 'Start and stop are stored in this browser only. Other visitors and other browsers keep the configured status.'}
             </p>
             {error ? (
               <InlineMessage className="mt-3" tone="critical" live="assertive">
@@ -189,7 +192,11 @@ export function ExperimentHeader({ definition }: { definition: ExperimentDefinit
       <Dialog
         open={confirming}
         onClose={() => setConfirming(false)}
-        title="Stop the experiment in this browser?"
+        title={
+          mode === 'local'
+            ? 'Stop the experiment on the local API?'
+            : 'Stop the experiment in this browser?'
+        }
         description="Search results will show the standard cards and log no exposures. The analysis ends at the stop. Starting again later begins a new run, and this run's data will not count towards it."
         footer={
           <>

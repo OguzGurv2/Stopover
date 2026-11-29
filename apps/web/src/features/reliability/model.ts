@@ -75,11 +75,12 @@ export function measuredFrame(
   settings: SloSettings,
 ): EvaluationFrame {
   const windowMs = settings.windowDays * DAY_MS;
+  const timeScale = snapshot.source === 'measured-browser' ? DEMO_TIME_SCALE : 1;
   return {
     now: snapshot.generatedAt,
-    timeScale: DEMO_TIME_SCALE,
+    timeScale,
     windowMs,
-    windowStart: snapshot.generatedAt - windowMs / DEMO_TIME_SCALE,
+    windowStart: snapshot.generatedAt - windowMs / timeScale,
     minValidEvents: MIN_ALERT_EVENTS,
   };
 }

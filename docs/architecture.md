@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 4 (reliability). Sections marked _planned_ describe the agreed design for later
+Status: Phase 5 (local backend). Sections marked _planned_ describe the agreed design for later
 phases.
 
 ## Module map
@@ -15,10 +15,10 @@ apps/web                 Next.js App Router, static export. Routes are thin; fea
   src/features/reliability   SLO dashboard, failure-scenario controls, browser workload
   src/platform/          config, service container + interceptor seam (telemetry,
                          deadlines and retries, fault injection), demo adapter with its
-                         read cache, IndexedDB stores, metrics service, participant id,
+                         read cache, IndexedDB stores, HTTP adapter, metrics service, participant id,
                          event tracking, experiment context and feature flags
   src/lib/               formatting (money, dates) and the route table
-apps/api                 NestJS + Prisma + Redis. Local only, never deployed.       (health only)
+apps/api                 NestJS + Prisma + Redis. Local only, never deployed.
 packages/contracts       zod schemas, inferred types, service interfaces, errors, HTTP routes
 packages/domain          pure business logic: dates, money, pricing, derived inventory,
                          availability, search, reservation rules, seeded PRNG, reliability
@@ -180,7 +180,7 @@ flowchart LR
   analyse and render in desktop Chrome on the development machine (measured-browser, six seeds;
   slower devices take longer), so the dashboard recomputes once the controls have been still for
   160 ms.
-- **Local mode** (_planned, Phase 5_): the API will store overrides and events in PostgreSQL;
+- **Local mode**: the API stores overrides and events in PostgreSQL;
   flags and analysis come from the same package.
 
 ## Reliability (Phase 4)
@@ -228,8 +228,9 @@ flowchart LR
   or browse-only without availability; booking timeouts reconciled with the same idempotency
   key. Each recovers on the next successful request.
 - **Metrics**: both adapters expose `MetricsService`; `measured-browser` is summarised from
-  telemetry by `summariseRequests` in a lazy chunk; `measured-local-api` is rejected with
-  `UNAVAILABLE` until the API serves `GET /v1/metrics/reliability` (Phase 5).
+  telemetry by `summariseRequests` in a lazy chunk. In local mode, `GET /v1/metrics/reliability`
+  uses the same summariser on up to 50,000 recent, in-process API request records. These
+  measurements reset when the API restarts. Structured HTTP logs include a request ID and timing.
 - **Maths and definitions**: [ADR 0006](adr/0006-slis-slos-error-budgets.md).
 
 ## Third-party request: room photos

@@ -6,10 +6,10 @@ pinned by `pnpm-lock.yaml`; CI installs with `--frozen-lockfile`.
 
 ## Runtime and package manager
 
-| Package | Version            | Reasoning                                                                                                                                          |
-| ------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node.js | 22 LTS (`>=22.12`) | Vitest 5, Vite 8 and Prisma 7 all require `^22.12`. `.nvmrc` pins the major.                                                                       |
-| pnpm    | 10.28.0            | `packageManager` field; pnpm 10 per team decision. Workspace protocol, strict `node_modules`, build scripts allow-listed in `pnpm-workspace.yaml`. |
+| Package | Version              | Reasoning                                                                                                                                          |
+| ------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js | 22 LTS (`>=22.22.3`) | Nest CLI resolves Angular DevKit 22.2.7, which sets the minimum patch for Node 22. `.nvmrc` pins the major.                                        |
+| pnpm    | 10.28.0              | `packageManager` field; pnpm 10 per team decision. Workspace protocol, strict `node_modules`, build scripts allow-listed in `pnpm-workspace.yaml`. |
 
 ## Language and tooling
 
@@ -69,12 +69,13 @@ No new packages. Percentile tests hardcode reference values computed once with N
 `packages/domain/reference/percentile_reference.py`; as in Phase 3, Python is not part of the
 build, the tests or CI.
 
-## Chosen for later phases (not installed yet)
+## Added in Phase 5
 
-| Package                | Version | Reasoning                                                                                                                                                                               |
-| ---------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| prisma, @prisma/client | 7.10.1  | `prisma`'s `latest` dist-tag points at `8.0.0-rc.36`; 7.10.1 is the newest stable for both packages. Peer `typescript >=5.4`, engine `node ^22.12`. Pin both to the same exact version. |
-| Redis client           | Phase 5 | Backend engineer chooses (`ioredis` or `redis`) and records it here.                                                                                                                    |
+| Package                                    | Version | Reasoning                                                                                                               |
+| ------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------- |
+| prisma, @prisma/client, @prisma/adapter-pg | 7.10.1  | The CLI, generated client runtime and PostgreSQL adapter use the same pinned version.                                   |
+| ioredis                                    | 5.11.1  | The lockfile pins the Redis client. Offline queuing is disabled and cache reads fall back to Postgres on Redis failure. |
+| autocannon                                 | 8.0.0   | Reproducible HTTP load for the cached and uncached search comparison.                                                   |
 
 ## Deliberately not used
 

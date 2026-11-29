@@ -14,6 +14,7 @@ export {
   type Buckets,
 } from './assignment.js';
 export { EXPERIMENTS, SEARCH_CARD_EXPERIMENT } from './config.js';
+export { transitionExperiment } from './lifecycle.js';
 export {
   FEATURE_FLAGS,
   SEARCH_CARD_VALUES,

@@ -3,7 +3,7 @@
 import { SEARCH_CARD_EXPERIMENT } from '@stopover/experimentation';
 import { cx } from '@stopover/ui';
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
-import { useExperiments } from '@/platform';
+import { useExperiments, usePlatform } from '@/platform';
 import { DEFAULT_SETTINGS, type SimulatorSettings } from '../simulation/settings';
 import { Assumptions } from './assumptions';
 import { DemoData } from './demo-data';
@@ -30,6 +30,7 @@ type TabId = (typeof TABS)[number]['id'];
 export function ExperimentsDashboard() {
   const definition = SEARCH_CARD_EXPERIMENT;
   const experiments = useExperiments();
+  const { mode } = usePlatform();
   const live = experiments.definitions.find((d) => d.key === definition.key) ?? definition;
   // The URL hash (#your-data) opens the demo tab directly; a click then takes over.
   const hash = useSyncExternalStore(
@@ -99,8 +100,12 @@ export function ExperimentsDashboard() {
                       : 'border-transparent text-slate hover:text-ink',
                   )}
                 >
-                  <span className="sm:hidden">{t.short}</span>
-                  <span className="hidden sm:inline">{t.label}</span>
+                  <span className="sm:hidden">
+                    {t.id === 'demo' && mode === 'local' ? 'Local API data' : t.short}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {t.id === 'demo' && mode === 'local' ? 'Local API interactions' : t.label}
+                  </span>
                 </button>
               );
             })}

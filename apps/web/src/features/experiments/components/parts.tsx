@@ -1,11 +1,12 @@
 import { Badge, cx } from '@stopover/ui';
 import type { ReactNode } from 'react';
 
-export type DataSource = 'simulated' | 'demo';
+export type DataSource = 'simulated' | 'demo' | 'local';
 
 export const SOURCE_LABEL: Readonly<Record<DataSource, string>> = {
   simulated: 'Simulated',
   demo: 'Your demo data',
+  local: 'Local API data',
 };
 
 /** Every panel names where its numbers come from. */

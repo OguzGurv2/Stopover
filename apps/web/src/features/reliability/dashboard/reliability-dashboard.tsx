@@ -13,7 +13,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { routes } from '@/lib/routes';
-import { SCENARIO_LABELS, turnOffFaults, useActiveFaults, useServices, useToday } from '@/platform';
+import { SCENARIO_LABELS, turnOffFaults, useActiveFaults, usePlatform, useToday } from '@/platform';
 import {
   DEFAULT_SLO_SETTINGS,
   evaluateSlos,
@@ -84,7 +84,7 @@ function ScenarioStatus() {
  * history, and (in local mode) the API's own timings.
  */
 export function ReliabilityDashboard() {
-  const services = useServices();
+  const { services, mode } = usePlatform();
   const hash = useSyncExternalStore(
     subscribeToHash,
     () => window.location.hash,
@@ -252,6 +252,7 @@ export function ReliabilityDashboard() {
               settings={settings}
               onSettingsChange={setSettings}
               onRefresh={refresh}
+              localMode={mode === 'local'}
               onClear={() => {
                 void services.metrics
                   .clearMeasurements({ source: 'measured-browser' })
@@ -261,7 +262,14 @@ export function ReliabilityDashboard() {
           ) : tab === 'simulated' && history ? (
             <SimulatedView history={history} settings={settings} onSettingsChange={setSettings} />
           ) : tab === 'local' ? (
-            <LocalApiView error={local.error} loading={!local.error && !local.snapshot} />
+            <LocalApiView
+              snapshot={local.snapshot}
+              error={local.error}
+              settings={settings}
+              onSettingsChange={setSettings}
+              onRefresh={refresh}
+              localMode={mode === 'local'}
+            />
           ) : null}
         </div>
 
@@ -277,9 +285,9 @@ export function ReliabilityDashboard() {
               traffic.
             </li>
             <li>
-              Browser measurements time a backend that runs inside this page, with simulated
-              latency. They are real measurements of a simulation: useful to see the maths and the
-              failure handling work, useless as a benchmark.
+              {mode === 'local'
+                ? 'Browser measurements include network time, client retries and any enabled client-side faults. The API records each request it receives from any client.'
+                : 'Browser measurements time a backend that runs inside this page, with simulated latency. They show the maths and failure handling for the demo.'}
             </li>
             <li>
               Time is compressed for browser measurements ({'one minute stands for one hour'}) so

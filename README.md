@@ -15,13 +15,13 @@ walkthroughs, benchmarks, limitations) arrives with Phase 6.
 | 2     | Static marketplace demo with synthetic data             | Done        |
 | 3     | Experimentation module and dashboard                    | Done        |
 | 4     | Reliability instrumentation and failure simulation      | Done        |
-| 5     | Local NestJS backend, PostgreSQL and Redis              | Not started |
+| 5     | Local NestJS backend, PostgreSQL and Redis              | Done        |
 | 6     | Automated testing, CI/CD and documentation              | Not started |
 | 7     | UI refinement and optional micro-frontend demonstration | Not started |
 
 ## Quick start
 
-Requires Node 22 and pnpm 10.
+Requires Node 22.22.3 or newer on the Node 22 line and pnpm 10.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -29,6 +29,36 @@ pnpm lint && pnpm typecheck && pnpm test
 pnpm build            # packages, API and the static site in apps/web/out
 pnpm test:e2e         # Playwright against apps/web/out (PW_CHANNEL=chrome for installed Chrome)
 ```
+
+## Run the local backend
+
+With Docker running and dependencies installed, start the datastores, apply migrations and seed
+the synthetic catalog and inventory.
+
+```sh
+docker compose up -d --wait
+pnpm db:migrate
+pnpm db:seed
+pnpm dev:api
+```
+
+In a separate PowerShell terminal, set the mode and start the web app.
+
+```powershell
+$env:NEXT_PUBLIC_STOPOVER_MODE = 'local'
+pnpm dev:web
+```
+
+Open <http://localhost:3000>. The web app defaults to `http://localhost:4000` for the API.
+Override that URL at build time with `NEXT_PUBLIC_API_URL` if using a different API port.
+The local API uses loopback for the HTTP server and both datastores. Stop the datastore
+containers with `docker compose stop` to keep the local reservations between runs.
+If the datastores' default ports are occupied, set `STOPOVER_POSTGRES_PORT` and `STOPOVER_REDIS_PORT`
+before running Compose. Set `DATABASE_URL` and `REDIS_URL` to the same ports before running the
+migration, seed and API commands.
+
+See [Phase 5 local API verification](docs/benchmarks/README.md) for the live integration tests
+and the cached versus uncached search workload.
 
 Room photos are Unsplash stock images ([credits](docs/credits.md)); design notes are in
 [docs/design.md](docs/design.md).

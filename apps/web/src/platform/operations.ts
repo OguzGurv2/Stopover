@@ -30,8 +30,7 @@ type CallKey = {
 /**
  * Deadlines are per attempt. With two retries and full-jitter backoff (at most 400 and 800 ms)
  * the longest a read can take is 3 × 2.5 s + 1.2 s = 8.7 s, a reservation 3 × 4 s + 1.2 s.
- * `cancelReservation` is idempotent by contract, but the approved policy retries only reads and
- * reservation creation, so it is not retried.
+ * Cancellation uses the same deadline in both modes. The local platform also retries it.
  */
 export const CALL_POLICIES: Partial<Record<CallKey, CallPolicy>> = {
   'marketplace.searchStays': {

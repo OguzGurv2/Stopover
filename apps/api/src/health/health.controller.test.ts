@@ -3,14 +3,14 @@ import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BRAND, healthResponseSchema } from '@stopover/contracts';
-import { AppModule } from '../app.module.js';
+import { HealthController } from './health.controller.js';
 
 describe('GET /health', () => {
   let app: INestApplication;
   let baseUrl: string;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const moduleRef = await Test.createTestingModule({ controllers: [HealthController] }).compile();
     app = moduleRef.createNestApplication({ logger: false });
     await app.listen(0);
     baseUrl = await app.getUrl();
