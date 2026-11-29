@@ -54,6 +54,34 @@ Status colours carry meaning and nothing else, and always come with words or an 
 Each has a tint for backgrounds; text on its tint is above 5.5:1. Form control outlines use
 `control` (#74878B), which keeps 3.3:1 against both backgrounds as WCAG 1.4.11 asks.
 
+## Engineering pages
+
+The `/engineering` pages use the same shell, type and neutrals as the marketplace and read like
+tooling: tables with tabular figures, a left rail of controls where the search page has its
+filters, and panels that each name where their numbers come from ("Simulated", "Your demo
+data").
+
+**One loud element.** The decision-readiness verdict is an ink plate, the same ink as the
+disclaimer bar, with the verdict set in the signage face and a status stripe. Everything else on
+the experiments page is quiet so that "Not decision-ready" cannot be missed. On the ink plate the
+status hues use lighter steps (`positive-on-ink` #5CBF7C, `caution-on-ink` #E3A33B, 6.8:1 and
+7.1:1), because the light-surface steps fall to about 2.3:1 there.
+
+**Data colours.** The two arms of an experiment have their own tokens, used for chart marks and
+legend swatches only, never for text or actions: `series-a` #2D6CB5 (enamel blue, control) and
+`series-b` #C8611F (copper, treatment). They were validated as a categorical pair on paper with
+the palette checks (lightness and chroma in band, colour-vision-deficiency ΔE 22.3, normal-vision
+ΔE 28.7, both above 3:1). Blue against orange keeps them apart from `canal`, which means "you can
+act on this", and from the status colours, which mean good or bad. A difference between arms is
+drawn in ink: it belongs to neither.
+
+**Charts.** Hand-written HTML and SVG, no chart library. Interval charts are dots on whiskers
+with the value printed at the row end and an axis zoomed to the intervals (position, not length,
+carries the value). The peeking chart uses a labelled log scale for p-values so the 0.05 line and
+the values below it are readable. Lines are 2 px, gridlines 1 px and solid, end markers carry a
+2 px paper ring. Every chart has a table view, and the p-value chart can be stepped through with a
+range input.
+
 ## Imagery
 
 Two kinds of picture, each with one job.

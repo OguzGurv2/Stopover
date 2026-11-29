@@ -1,30 +1,35 @@
 # Architecture
 
-Status: Phase 2 (static marketplace demo). Sections marked _planned_ describe the agreed design for
-later phases.
+Status: Phase 3 (experimentation). Sections marked _planned_ describe the agreed design for later
+phases.
 
 ## Module map
 
 ```
 apps/web                 Next.js App Router, static export. Routes are thin; features own logic.
-  src/app/               routes: /, /stays/[id]/, /stays/[id]/book/, /trips/
+  src/app/               routes: /, /stays/[id]/, /stays/[id]/book/, /trips/,
+                         /engineering/, /engineering/experiments/
   src/features/marketplace   search, results, stay details, photos and facade drawings
   src/features/reservations  booking review and confirmation, trips, cancellation
-  src/features/*         experiments · reliability                                   (planned)
+  src/features/experiments   experiments dashboard, simulator UI, engineering index
+  src/features/reliability   SLO dashboard and fault injection                    (planned)
   src/platform/          config, service container + interceptor seam, demo adapter,
-                         IndexedDB store, participant id, event tracking
+                         IndexedDB store, participant id, event tracking, experiment
+                         context and feature flags
   src/lib/               formatting (money, dates) and the route table
 apps/api                 NestJS + Prisma + Redis. Local only, never deployed.       (health only)
 packages/contracts       zod schemas, inferred types, service interfaces, errors, HTTP routes
 packages/domain          pure business logic: dates, money, pricing, derived inventory,
                          availability, search, reservation rules, seeded PRNG
-packages/experimentation assignment, flags, exposure dedupe, funnels, statistics   (planned)
+packages/experimentation assignment, flag config and evaluation, exposure ids, event analysis,
+                         statistics, decision readiness, seeded simulator
 packages/ui              design tokens and accessible primitives
 fixtures                 seeded catalog generator + committed JSON catalog
 ```
 
 Dependency direction is one way: `contracts ← domain ← experimentation`, and the apps depend on
-packages, never the reverse. `fixtures` depends on `contracts` and `domain` (for the PRNG).
+packages, never the reverse. The marketplace never imports the experiments feature: it reads its
+flag through `@/platform`, and the dashboard reads the same platform services. `fixtures` depends on `contracts` and `domain` (for the PRNG).
 ESLint blocks deep imports (`@stopover/<pkg>/<path>`); everything goes through package entry points.
 
 ## The two modes
@@ -97,16 +102,68 @@ JavaScript.
 
 Measured from `next build` (`.next/diagnostics/route-bundle-stats.json`, gzip level 9):
 
-| Route          | First-load JS (raw) | gzip   |
-| -------------- | ------------------- | ------ |
-| `/`            | 680 KB              | 205 KB |
-| `/stays/[id]/` | 674 KB              | 203 KB |
-| `/_not-found`  | 585 KB              | 175 KB |
+| Route                       | First-load JS (raw) | gzip   | Phase 2 gzip |
+| --------------------------- | ------------------- | ------ | ------------ |
+| `/`                         | 685 KB              | 207 KB | 205 KB       |
+| `/stays/[id]/`              | 675 KB              | 203 KB | 203 KB       |
+| `/trips/`                   | 659 KB              | 199 KB | 200 KB       |
+| `/engineering/experiments/` | 687 KB              | 207 KB | (new)        |
+| `/engineering/`             | 586 KB              | 175 KB | (new)        |
+| `/_not-found`               | 586 KB              | 175 KB | 174 KB       |
 
 About 130 KB gzip of every route is React and the Next.js runtime, and 32 KB is zod (the contracts
 define their types as zod schemas, and the UI uses contract helpers). The rest is route code,
 including `next/image` and the photo list on pages that show photos. Routes import their page component directly rather than through the feature's `index.ts`:
 a barrel that re-exported every page attached all pages' client components to every route.
+
+Phase 3 adds about 2 KB gzip to `/`: flag evaluation, the hash and exposure logging. The
+analysis, statistics, simulator and charts load only with `/engineering/experiments/`
+(checked by searching the first-load chunks of each route for strings unique to them). Two
+changes keep it that way: the web package declares itself free of import side effects apart
+from CSS (`"sideEffects": ["*.css"]`), so routes that import the platform barrel without using
+flags drop the flag code, and the flag config does not import the experiment definitions.
+
+## Experimentation (Phase 3)
+
+```mermaid
+flowchart LR
+  CFG["Static config<br/>experiments + flags"] --> EXP["ExperimentService<br/>demo: config + IndexedDB start/stop"]
+  EXP --> CTX["Experiment context<br/>(loads on first flag read)"]
+  PID["Participant id<br/>(localStorage)"] --> FLAG
+  CTX --> FLAG["useFeatureFlag('search-card')<br/>evaluateFlag: hash → bucket → variant"]
+  FLAG --> CARDS["Search results render A or B"]
+  CARDS -->|"cards on screen"| EXPO["experiment_exposure<br/>deterministic eventId"]
+  EXPO --> EV[("Event store<br/>dedupe by eventId")]
+  UI["search, stay view,<br/>reserve, cancel"] --> EV
+  EV -->|"source: demo-interaction"| AN["analyseExperiment"]
+  SIM["Seeded simulator<br/>source: simulated"] --> AN2["analyseExperiment"]
+  AN --> DASH["/engineering/experiments/<br/>Your demo interactions"]
+  AN2 --> DASH2["/engineering/experiments/<br/>Simulated participants"]
+```
+
+- **Assignment** ([ADR 0002](adr/0002-deterministic-assignment.md)): MurmurHash3 x86-32 over
+  UTF-8 of `salt:key:participant`, an allocation bucket and an independent variant bucket in
+  [0, 10 000). Pure and synchronous, identical in browsers and Node.
+- **Flags**: one static config in `@stopover/experimentation` (`FEATURE_FLAGS`), kept in a
+  module apart from the experiment definitions so pages that read a flag do not ship the
+  definitions' texts. Anything other than a clean enrolment serves the default (the control) and
+  logs no exposure, including a failure to load experiments.
+- **Experiment service (demo)**: definitions from the static config; start and stop are
+  overrides in the IndexedDB `experimentStatus` store (schema version 2), stored in this browser
+  only. Its own lazy chunk: reading a flag never downloads the stay catalog. Stop then start
+  begins a new run.
+- **Exposure**: logged after a list with at least one card in the assigned design is on screen.
+  The event id is derived from participant, experiment, variant and run start, so repeats across
+  renders and reloads are deduplicated by the store.
+- **Analysis** ([ADR 0003](adr/0003-honest-experiment-analysis.md)): participant-level, first
+  exposure as entry point, every event accounted for, Wilson / Newcombe / Katz intervals, pooled
+  z-test, SRM, power, guardrail and a fixed-horizon decision-readiness verdict.
+- **Simulator**: draws participant ids from its seed and assigns them with the real hash, emits
+  `source: 'simulated'` events, and can inject lost exposures (SRM), duplicate deliveries and
+  crossovers. The dashboard recomputes a 21 000-visitor run (about 75 000 events) in roughly
+  150–300 ms, after the controls settle for 160 ms.
+- **Local mode** (_planned, Phase 5_): the API will store overrides and events in PostgreSQL;
+  flags and analysis come from the same package.
 
 ## Third-party request: room photos
 

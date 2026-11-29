@@ -13,7 +13,7 @@ walkthroughs, benchmarks, limitations) arrives with Phase 6.
 | ----- | ------------------------------------------------------- | ----------- |
 | 1     | Repository setup, architecture plan, shared contracts   | Done        |
 | 2     | Static marketplace demo with synthetic data             | Done        |
-| 3     | Experimentation module and dashboard                    | Not started |
+| 3     | Experimentation module and dashboard                    | Done        |
 | 4     | Reliability instrumentation and failure simulation      | Not started |
 | 5     | Local NestJS backend, PostgreSQL and Redis              | Not started |
 | 6     | Automated testing, CI/CD and documentation              | Not started |
@@ -32,6 +32,12 @@ pnpm test:e2e         # Playwright against apps/web/out (PW_CHANNEL=chrome for i
 
 Room photos are Unsplash stock images ([credits](docs/credits.md)); design notes are in
 [docs/design.md](docs/design.md).
+
+The search-card A/B test runs in the demo: search results show each anonymous participant a
+deterministic variant, and `/engineering/experiments/` analyses both a seeded simulation and the
+events your own clicks record in the browser. Statistics reference values can be recomputed
+with `python3 packages/experimentation/reference/reference_values.py` (needs SciPy, statsmodels
+and mmh3; nothing in the build uses Python).
 
 See [docs/implementation-plan.md](docs/implementation-plan.md),
 [docs/architecture.md](docs/architecture.md) and [docs/adr](docs/adr).

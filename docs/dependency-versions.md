@@ -56,6 +56,13 @@ pinned by `pnpm-lock.yaml`; CI installs with `--frozen-lockfile`.
 | @axe-core/playwright                    | ^4.14.1             | Accessibility checks in the E2E suite.                                                                                                                              |
 | Fonts (files, not packages)             | —                   | Atkinson Hyperlegible Next and Barlow Condensed woff2 files committed with their OFL licences, loaded with `next/font/local`.                                       |
 
+## Added in Phase 3
+
+No new packages. `@stopover/web` now depends on the workspace package `@stopover/experimentation`.
+The statistics tests hardcode reference values computed once with SciPy 1.18.1, statsmodels 0.15.0
+and mmh3 5.3.1 by `packages/experimentation/reference/reference_values.py`; Python is not part of
+the build, the tests or CI.
+
 ## Chosen for later phases (not installed yet)
 
 | Package                | Version | Reasoning                                                                                                                                                                               |

@@ -9,7 +9,7 @@ import { formatIsoInstant } from './time.js';
  *
  * Model, per visitor who reaches the search results:
  *   the search that rendered the results (always; it happens before the exposure)
- *   → exposure, if enrolled (assignment uses the real hash on a generated participant id)
+ *   → exposure, if enrolled (assignment uses the real hash on a seeded participant id)
  *   → refines the search             P(search)
  *   → opens a stay                   P(view | search)
  *   → reserves                       P(reserve | view)

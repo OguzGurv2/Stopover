@@ -86,3 +86,14 @@ idempotency, simulated latency, deadlines, cancellation, interceptor seam), mark
 reservations features, stock room photos with facade-drawing fallback, and Playwright suites
 (smoke, keyboard, no-JavaScript, error states, axe) against the static export, including a
 `/stopover` base path build. `PRICE_CHANGED` was added to the contracts (owner decision 4).
+
+## Phase 3 status
+
+Done: `@stopover/experimentation` (assignment, flags, exposure ids, participant-level event
+analysis with full accounting, Wilson / Newcombe / Katz intervals, pooled z-test, SRM, power,
+fixed-horizon decision readiness, seeded simulator, peeking views) with statistics checked against
+SciPy and statsmodels; the search-card experiment wired into search results through the flag; the
+demo experiment service with browser-only start/stop; `/engineering/` and
+`/engineering/experiments/`; ADRs 0002 and 0003; Playwright and axe coverage for the new pages.
+Contract changes: experiment plan and metric roles, experiment-backed flags, both hash buckets
+on assignments.
