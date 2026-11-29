@@ -35,6 +35,17 @@
   --color-caution-tint: #fbf0d6;
   --color-critical: #a12a1f;
   --color-critical-tint: #fae8e5;
+  /* The same status hues stepped for the ink surface (the verdict plate): 6.8:1 and 7.1:1 on ink. */
+  --color-positive-on-ink: #5cbf7c;
+  --color-caution-on-ink: #e3a33b;
+
+  /*
+   * Data series: the two arms of an experiment, in charts and legends only (never text, never
+   * actions). Validated as a categorical pair on paper with the dataviz palette checks:
+   * OKLCH lightness and chroma in band, CVD ΔE 22.3, normal-vision ΔE 28.7, both above 3:1.
+   */
+  --color-series-a: #2d6cb5;
+  --color-series-b: #c8611f;
 
   --color-white: #ffffff;
   --color-transparent: transparent;
