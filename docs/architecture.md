@@ -110,9 +110,9 @@ gzipped at level 9). Phase 3 figures re-measured from the Phase 3 commit with th
 | Route                       | First-load JS (raw) | gzip   | Phase 3 gzip | Change  |
 | --------------------------- | ------------------- | ------ | ------------ | ------- |
 | `/`                         | 712 KB              | 215 KB | 212 KB       | +3.5 KB |
-| `/stays/[id]/`              | 697 KB              | 211 KB | 208 KB       | +3.3 KB |
+| `/stays/[id]/`              | 701 KB              | 211 KB | 208 KB       | +3.3 KB |
 | `/stays/[id]/book/`         | 691 KB              | 208 KB | 205 KB       | +3.4 KB |
-| `/trips/`                   | 683 KB              | 206 KB | 203 KB       | +2.9 KB |
+| `/trips/`                   | 684 KB              | 206 KB | 203 KB       | +2.9 KB |
 | `/engineering/experiments/` | 712 KB              | 215 KB | 212 KB       | +2.9 KB |
 | `/engineering/reliability/` | 697 KB              | 210 KB | (new)        |         |
 | `/engineering/`             | 608 KB              | 182 KB | 179 KB       | +2.9 KB |
