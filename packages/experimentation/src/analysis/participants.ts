@@ -18,7 +18,8 @@ import { parseIsoInstant } from '../time.js';
  *  1. malformed: fails the event schema;
  *  2. duplicate: an `eventId` already seen (the first delivery is kept);
  *  3. other source: not the source being analysed (demo, simulated and API data never mix);
- *  4. after stop: occurred after the experiment's `stoppedAt` (the variant was no longer served);
+ *  4. outside the run: before the experiment's `startedAt` (an earlier run, which a restart
+ *     leaves behind) or after its `stoppedAt` (the variant was no longer served);
  *  5. exposures to other experiments are set aside; exposures to a variant the definition does
  *     not have are excluded, and so is any participant who saw one;
  *  6. a participant exposed to more than one variant is an assignment inconsistency: all of
@@ -34,6 +35,7 @@ export interface EventAccounting {
   malformed: number;
   duplicates: number;
   otherSource: number;
+  beforeStart: number;
   afterStop: number;
   otherExperiment: number;
   unknownVariant: number;
@@ -86,6 +88,7 @@ function emptyAccounting(received: number): EventAccounting {
     malformed: 0,
     duplicates: 0,
     otherSource: 0,
+    beforeStart: 0,
     afterStop: 0,
     otherExperiment: 0,
     unknownVariant: 0,
@@ -112,15 +115,16 @@ interface ExposureState {
 }
 
 export function prepareExperimentData(
-  experiment: Pick<ExperimentDefinition, 'key' | 'variants' | 'stoppedAt'>,
+  experiment: Pick<ExperimentDefinition, 'key' | 'variants' | 'startedAt' | 'stoppedAt'>,
   events: readonly unknown[],
   { source, validate = true }: PrepareOptions,
 ): PreparedExperimentData {
   const accounting = emptyAccounting(events.length);
   const variantKeys = new Set(experiment.variants.map((v) => v.key));
+  const startAt = experiment.startedAt === null ? -Infinity : parseIsoInstant(experiment.startedAt);
   const stopAt = experiment.stoppedAt === null ? Infinity : parseIsoInstant(experiment.stoppedAt);
 
-  // 1–4: validate, dedupe, source, stop time.
+  // 1–4: validate, dedupe, source, run window.
   const seen = new Set<string>();
   const valid: Timed[] = [];
   for (const raw of events) {
@@ -145,6 +149,10 @@ export function prepareExperimentData(
       continue;
     }
     const at = parseIsoInstant(event.occurredAt);
+    if (at < startAt) {
+      accounting.beforeStart++;
+      continue;
+    }
     if (at > stopAt) {
       accounting.afterStop++;
       continue;

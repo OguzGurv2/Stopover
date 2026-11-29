@@ -21,7 +21,7 @@ export interface FlagDecision<V extends string = string> {
   value: V;
   reason: FlagReason;
   /** Present only when the value comes from an experiment: what to log as the exposure. */
-  exposure: { experimentKey: string; variantKey: string } | null;
+  exposure: { experimentKey: string; variantKey: string; runStartedAt: string | null } | null;
   assignment: ExperimentAssignment | null;
 }
 
@@ -60,7 +60,11 @@ export function evaluateFlag<V extends string>(
     flagKey: flag.key,
     value,
     reason: 'experiment',
-    exposure: { experimentKey: experiment.key, variantKey: assignment.variantKey },
+    exposure: {
+      experimentKey: experiment.key,
+      variantKey: assignment.variantKey,
+      runStartedAt: experiment.startedAt,
+    },
     assignment,
   };
 }

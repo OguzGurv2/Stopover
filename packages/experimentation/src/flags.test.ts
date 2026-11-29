@@ -37,7 +37,11 @@ describe('evaluateFlag', () => {
     expect(decision).toMatchObject({
       value: 'total-first',
       reason: 'experiment',
-      exposure: { experimentKey: 'search-card-design', variantKey: 'total-first' },
+      exposure: {
+        experimentKey: 'search-card-design',
+        variantKey: 'total-first',
+        runStartedAt: SEARCH_CARD_EXPERIMENT.startedAt,
+      },
     });
   });
 
@@ -101,17 +105,22 @@ describe('validateFlags', () => {
 });
 
 describe('exposureEventId', () => {
-  it('is a stable version-8 UUID per participant, experiment and variant', () => {
-    const id = exposureEventId(B_PARTICIPANT, 'search-card-design', 'total-first');
+  it('is a stable version-8 UUID per participant, experiment, variant and run', () => {
+    const run = '2026-11-29T00:00:00.000Z';
+    const id = exposureEventId(B_PARTICIPANT, 'search-card-design', 'total-first', run);
     expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-    expect(exposureEventId(B_PARTICIPANT, 'search-card-design', 'total-first')).toBe(id);
-    expect(exposureEventId(B_PARTICIPANT, 'search-card-design', 'standard')).not.toBe(id);
-    expect(exposureEventId(B_PARTICIPANT, 'other-test', 'total-first')).not.toBe(id);
+    expect(exposureEventId(B_PARTICIPANT, 'search-card-design', 'total-first', run)).toBe(id);
+    expect(exposureEventId(B_PARTICIPANT, 'search-card-design', 'standard', run)).not.toBe(id);
+    expect(exposureEventId(B_PARTICIPANT, 'other-test', 'total-first', run)).not.toBe(id);
+    const restarted = '2026-12-02T09:00:00.000Z';
+    expect(exposureEventId(B_PARTICIPANT, 'search-card-design', 'total-first', restarted)).not.toBe(
+      id,
+    );
   });
 
   it('does not collide across many participants', () => {
     const seen = new Set<string>();
-    for (let i = 0; i < 50_000; i++) seen.add(exposureEventId(`p-${i}`, 'e', 'v'));
+    for (let i = 0; i < 50_000; i++) seen.add(exposureEventId(`p-${i}`, 'e', 'v', null));
     expect(seen.size).toBe(50_000);
   });
 });

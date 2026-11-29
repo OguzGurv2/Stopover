@@ -209,6 +209,17 @@ describe('prepareExperimentData', () => {
     expect(data.participants[0]).toMatchObject({ viewed: true, reserved: false, cancelled: false });
   });
 
+  it('counts only the current run: a restart leaves earlier exposures and behaviour behind', () => {
+    const earlier = participant().expose(0, 'total-first').reserve(60);
+    const restarted = running({ startedAt: new Date(T0 + 3_600_000).toISOString() });
+    const again = participant().expose(4_000, 'standard').view(4_100);
+    const data = prepareExperimentData(restarted, [...earlier.events, ...again.events], {
+      source: 'demo-interaction',
+    });
+    expect(data.accounting.beforeStart).toBe(2);
+    expect(data.participants.map((p) => p.participantId)).toEqual([again.id]);
+  });
+
   it('treats an event at exactly the exposure time as after it', () => {
     const p = participant().expose(0, 'standard').reserve(0);
     const data = prepareExperimentData(running(), p.events, { source: 'demo-interaction' });
