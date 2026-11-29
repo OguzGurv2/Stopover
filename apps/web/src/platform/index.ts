@@ -2,13 +2,8 @@
 export { PlatformProvider, usePlatform, useServices } from './platform-context';
 export type { Platform, StorageKind, ServiceInterceptor, ServiceCall } from './container';
 export { useTrack, type TrackableEvent, type TrackOptions } from './track';
-export {
-  useExperiments,
-  useFeatureFlag,
-  useParticipantId,
-  type ExperimentsSnapshot,
-  type FeatureFlagState,
-} from './experiments';
+export { useExperiments, type ExperimentsSnapshot } from './experiments';
+export { useFeatureFlag, useParticipantId, type FeatureFlagState } from './feature-flags';
 export { useToday } from './today';
 export { getParticipantId } from './participant';
 export { randomUuid } from './ids';

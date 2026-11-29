@@ -4,7 +4,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import { useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakePlatform } from '../../test/fake-platform';
-import { resetSentExposures } from './experiments';
+import { resetSentExposures } from './feature-flags';
 import { PARTICIPANT_STORAGE_KEY, resetParticipantIdCache } from './participant';
 import { PlatformProvider, useFeatureFlag } from './index';
 
