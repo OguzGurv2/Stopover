@@ -108,14 +108,27 @@ export function Results({
     if (cardsShown) onCardsShown?.();
   }, [cardsShown, variant, onCardsShown]);
 
+  // Keyboard and screen reader users continue from the first new result. The appended cards are
+  // committed in a later task than the one that resolves `onLoadMore`, so focus moves in an effect
+  // after that commit; an animation frame could fire before it and find no heading yet.
+  const focusAfterAppend = useRef<number | null>(null);
+  useEffect(() => {
+    const index = focusAfterAppend.current;
+    const heading = index === null ? null : headings.current[index];
+    if (heading) {
+      focusAfterAppend.current = null;
+      heading.focus();
+    }
+  }, [items.length]);
+
   const loadMore = async () => {
     if (!onLoadMore) return;
     const before = items.length;
     const added = await onLoadMore();
-    if (added > 0) {
-      // Keyboard and screen reader users continue from the first new result.
-      requestAnimationFrame(() => headings.current[before]?.focus());
-    }
+    if (added === 0) return;
+    const heading = headings.current[before];
+    if (heading) heading.focus();
+    else focusAfterAppend.current = before;
   };
 
   const stayHref = (id: string) =>
