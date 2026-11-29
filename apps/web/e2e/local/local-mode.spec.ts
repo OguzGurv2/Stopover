@@ -7,7 +7,7 @@ import {
   reservationSchema,
   searchResultPageSchema,
 } from '@stopover/contracts';
-import { bookingReference } from '../../src/lib/format';
+import { bookingReference, money } from '../../src/lib/format';
 import { readAppConfig } from '../../src/platform/config';
 import { expect, test } from '../fixtures';
 import { stayDates } from '../helpers';
@@ -45,15 +45,15 @@ test('a dated search, reservation, Trips and cancellation use the local API', as
     page.goto(`./?${new URLSearchParams(search)}`),
   ]);
   const firstStay = searchResultPageSchema.parse(await searchResponse.json()).items[0];
-  expect(firstStay?.offer).toBeTruthy();
+  if (!firstStay?.offer) throw new Error('Expected a priced stay in the local API search results');
 
-  const name = firstStay!.accommodation.name;
+  const name = firstStay.accommodation.name;
   const firstResult = page
     .getByRole('list', { name: 'Search results' })
     .getByRole('article')
     .first();
   await expect(firstResult.getByRole('heading')).toHaveText(name);
-  await expect(firstResult).toContainText('total');
+  await expect(firstResult).toContainText(money(firstStay.offer.price.totalCents));
   await firstResult.getByRole('link').click();
   await page
     .getByRole('link', { name: /^Reserve / })
@@ -67,7 +67,7 @@ test('a dated search, reservation, Trips and cancellation use the local API', as
   expect(created.status()).toBe(201);
   const reservation = reservationSchema.parse(await created.json());
   expect(reservation).toMatchObject({
-    accommodationId: firstStay!.accommodation.id,
+    accommodationId: firstStay.accommodation.id,
     checkIn,
     checkOut,
     status: 'confirmed',
