@@ -10,3 +10,4 @@ export * from './cancellation.js';
 export * from './reservations.js';
 export * from './search.js';
 export * from './text.js';
+export * from './reliability/index.js';

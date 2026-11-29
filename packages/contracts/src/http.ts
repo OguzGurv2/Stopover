@@ -20,6 +20,8 @@ export const API_ROUTES = {
   listExperiments: { method: 'GET', path: '/v1/experiments' },
   getExperimentStatus: { method: 'GET', path: '/v1/experiments/:experimentKey/status' },
   setExperimentStatus: { method: 'PUT', path: '/v1/experiments/:experimentKey/status' },
+  /** Query: `source`, `from`, `to`, `bucketMs` (`reliabilitySnapshotQuerySchema`). Phase 5. */
+  reliabilitySnapshot: { method: 'GET', path: '/v1/metrics/reliability' },
 } as const satisfies Record<string, { method: 'GET' | 'POST' | 'PUT'; path: string }>;
 
 export type ApiRouteName = keyof typeof API_ROUTES;
