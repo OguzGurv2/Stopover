@@ -2,8 +2,8 @@
 
 import { DEFAULT_SEARCH_QUERY, type SearchQuery, type SearchResultPage } from '@stopover/contracts';
 import { Button, IconFilters } from '@stopover/ui';
-import { useState, type ReactNode } from 'react';
-import { useToday, useTrack } from '@/platform';
+import { useCallback, useState, type ReactNode } from 'react';
+import { useFeatureFlag, useToday, useTrack } from '@/platform';
 import type { StayCardVariant } from '../components/stay-card';
 import { rememberResultPosition } from '../result-position';
 import { Filters } from './filters';
@@ -16,8 +16,6 @@ export interface SearchPageProps {
   /** First page for the default query, rendered at build time. */
   initialPage: SearchResultPage;
   destinations: readonly DestinationOption[];
-  /** Search card design. Defaults to A; the search-card experiment chooses per participant. */
-  variant?: StayCardVariant;
 }
 
 function SearchLayout({
@@ -51,8 +49,19 @@ function SearchLayout({
   );
 }
 
-/** The search page once JavaScript runs: URL-driven state, live results, filters. */
-export function SearchPage({ initialPage, destinations, variant = 'standard' }: SearchPageProps) {
+/**
+ * The search page once JavaScript runs: URL-driven state, live results, filters.
+ *
+ * The card design comes from the `search-card` flag. Until the participant's assignment is known
+ * the control design is shown (the same as the pre-rendered page) and no exposure is logged; a
+ * participant in B therefore sees A for a moment on first load, the usual cost of assigning in
+ * the browser on a static page. The exposure is logged only once B is actually on screen.
+ */
+export function SearchPage({ initialPage, destinations }: SearchPageProps) {
+  const cards = useFeatureFlag('search-card');
+  const variant: StayCardVariant = cards.value;
+  const { logExposure } = cards;
+  const onCardsShown = useCallback(() => logExposure('search-results'), [logExposure]);
   const { query, setQuery } = useSearchQuery();
   const today = useToday();
   const track = useTrack();
@@ -97,6 +106,7 @@ export function SearchPage({ initialPage, destinations, variant = 'standard' }: 
           loadingMore={search.loadingMore}
           moreError={search.moreError}
           variant={variant}
+          onCardsShown={cards.ready ? onCardsShown : undefined}
           onApply={apply}
           onRetry={search.retry}
           onLoadMore={search.loadMore}
@@ -126,7 +136,7 @@ export function SearchPage({ initialPage, destinations, variant = 'standard' }: 
  * The same page before JavaScript runs (and the Suspense fallback while it loads): the default
  * results pre-rendered at build time and a plain GET search form. Filters need JavaScript.
  */
-export function StaticSearchPage({ initialPage, destinations }: Omit<SearchPageProps, 'variant'>) {
+export function StaticSearchPage({ initialPage, destinations }: SearchPageProps) {
   return (
     <SearchLayout
       form={<SearchForm query={DEFAULT_SEARCH_QUERY} destinations={destinations} today={null} />}

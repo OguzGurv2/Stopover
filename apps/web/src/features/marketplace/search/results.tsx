@@ -3,7 +3,7 @@
 import type { SearchQuery, SearchResultItem, ServiceError } from '@stopover/contracts';
 import { normalizeText } from '@stopover/domain';
 import { Button, cx, IconCalendar, InlineMessage, SelectField, Skeleton } from '@stopover/ui';
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { formatNights, formatStayDates, plural } from '@/lib/format';
 import { routes } from '@/lib/routes';
 import { StayCard, type StayCardVariant } from '../components/stay-card';
@@ -31,6 +31,12 @@ export interface ResultsProps {
   onOpenResult?: (accommodationId: string, position: number) => void;
   onChooseDates?: () => void;
   filtersToggle?: ReactNode;
+  /**
+   * Called after a list of at least one card in `variant` is on screen: the moment the
+   * participant has actually seen the design (the experiment's exposure). Not called for loading,
+   * empty or error states, where no card is shown.
+   */
+  onCardsShown?: () => void;
 }
 
 export function resultsHeading(
@@ -88,6 +94,7 @@ export function Results({
   onOpenResult,
   onChooseDates,
   filtersToggle,
+  onCardsShown,
 }: ResultsProps) {
   const headings = useRef<(HTMLHeadingElement | null)[]>([]);
   const [sort, setSort] = useLocalCopy(query.sort, query.sort);
@@ -95,6 +102,11 @@ export function Results({
   const firstLoad = status === 'loading' && (items.length === 0 || stale);
   const refreshing = status === 'loading' && !firstLoad;
   const showList = status !== 'error' && !(status === 'loading' && items.length === 0);
+  const cardsShown = showList && !firstLoad && items.length > 0;
+
+  useEffect(() => {
+    if (cardsShown) onCardsShown?.();
+  }, [cardsShown, variant, onCardsShown]);
 
   const loadMore = async () => {
     if (!onLoadMore) return;

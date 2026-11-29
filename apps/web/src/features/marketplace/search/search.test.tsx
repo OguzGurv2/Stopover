@@ -1,4 +1,4 @@
-import { DEFAULT_SEARCH_QUERY, ServiceError } from '@stopover/contracts';
+import { DEFAULT_SEARCH_QUERY, ServiceError, type SearchResultItem } from '@stopover/contracts';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -109,5 +109,53 @@ describe('Results', () => {
     );
     expect(screen.getByRole('status')).toHaveTextContent('0 stays in 3 cities. Showing 0.');
     expect(screen.getByText('Add dates to see prices')).toBeInTheDocument();
+  });
+
+  it('reports the cards as shown only when at least one card is on screen', () => {
+    const item: SearchResultItem = {
+      accommodation: {
+        id: 'lis-003',
+        destinationId: 'lisbon',
+        destinationName: 'Lisbon',
+        name: 'Casa Azulejo',
+        propertyType: 'guesthouse',
+        starRating: null,
+        neighbourhood: 'Alfama',
+        amenities: ['wifi'],
+        cancellationPolicy: { type: 'non-refundable' },
+        cleaningFeeCents: 0,
+        ratingAverage: 8.1,
+        reviewCount: 9,
+      },
+      offer: null,
+    };
+    const props = {
+      query: DEFAULT_SEARCH_QUERY,
+      destinations,
+      total: 1,
+      hasMore: false,
+      variant: 'total-first' as const,
+    };
+    const onCardsShown = vi.fn();
+    const view = render(
+      <Results {...props} status="loading" items={[]} onCardsShown={onCardsShown} />,
+    );
+    view.rerender(<Results {...props} status="ready" items={[]} onCardsShown={onCardsShown} />);
+    view.rerender(
+      <Results
+        {...props}
+        status="error"
+        items={[]}
+        error={new ServiceError('UNAVAILABLE', 'x')}
+        onCardsShown={onCardsShown}
+      />,
+    );
+    expect(onCardsShown).not.toHaveBeenCalled();
+    view.rerender(<Results {...props} status="ready" items={[item]} onCardsShown={onCardsShown} />);
+    expect(onCardsShown).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('article', { name: 'Casa Azulejo' })).toHaveAttribute(
+      'data-variant',
+      'total-first',
+    );
   });
 });
