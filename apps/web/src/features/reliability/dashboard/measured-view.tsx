@@ -1,0 +1,238 @@
+'use client';
+
+import {
+  type ReliabilityService,
+  type ReliabilitySnapshot,
+  type ServiceError,
+} from '@stopover/contracts';
+import { Button, InlineMessage, SelectField } from '@stopover/ui';
+import { useMemo, useState } from 'react';
+import { TimeChart } from '../charts/time-chart';
+import { clock, count, duration, ms, percent, SERVICE_LABEL } from '../copy';
+import {
+  DEMO_TIME_SCALE,
+  errorRateRows,
+  evaluateSlos,
+  latencyRows,
+  MEASURED_CHART_SPAN_MS,
+  measuredFrame,
+  plateFor,
+  type SloSettings,
+} from '../model';
+import { Panel } from '../components/parts';
+import { ScenarioControls } from '../scenarios/scenario-controls';
+import { SloGrid, WindowControl } from '../slo/slo-grid';
+import { WorkloadPanel } from '../workload/workload-panel';
+import { AlertPlate, ReservationFailures, ServiceTable } from './summary';
+
+const LATENCY_SERIES = [
+  { label: 'p50', stroke: 'stroke-latency-p50', fill: 'bg-latency-p50 fill-latency-p50' },
+  { label: 'p95', stroke: 'stroke-latency-p95', fill: 'bg-latency-p95 fill-latency-p95' },
+  { label: 'p99', stroke: 'stroke-latency-p99', fill: 'bg-latency-p99 fill-latency-p99' },
+] as const;
+const ERROR_SERIES = [
+  { label: 'Bad requests', stroke: 'stroke-ink', fill: 'bg-ink fill-ink' },
+] as const;
+
+function MeasuredCharts({
+  snapshot,
+  settings,
+}: {
+  snapshot: ReliabilitySnapshot;
+  settings: SloSettings;
+}) {
+  const [service, setService] = useState<ReliabilityService>('search');
+  const data = snapshot.services.find((s) => s.service === service)!;
+  const now = snapshot.generatedAt;
+  const first = snapshot.firstRequestAt ?? now;
+  const from =
+    Math.floor(Math.max(first, now - MEASURED_CHART_SPAN_MS) / snapshot.bucketMs) *
+    snapshot.bucketMs;
+  const to = Math.max(now, from + 60_000);
+  const latency = latencyRows(data.buckets, from);
+  const errors = errorRateRows(data.buckets, from);
+  const target =
+    service === 'search' || service === 'reservations'
+      ? settings.targets[service].availability
+      : null;
+  const span = to - from;
+  const tickStepMs = span > 6 * 60_000 ? 120_000 : span > 2 * 60_000 ? 60_000 : 15_000;
+  const p95s = latency.flatMap((r) => (typeof r.values[1] === 'number' ? [r.values[1]] : []));
+  const worstBad = Math.max(0, ...errors.map((r) => r.values[0] ?? 0));
+
+  return (
+    <Panel
+      title="Over time"
+      source={snapshot.source}
+      description={`The last ${duration(span)} of measurements in 5-second buckets. Gaps are buckets without requests.`}
+      action={
+        <SelectField
+          label="Service"
+          hideLabel
+          fieldClassName="w-44"
+          value={service}
+          options={(Object.keys(SERVICE_LABEL) as ReliabilityService[]).map((s) => ({
+            value: s,
+            label: SERVICE_LABEL[s],
+          }))}
+          onChange={(event) => setService(event.target.value as ReliabilityService)}
+        />
+      }
+    >
+      {latency.length === 0 ? (
+        <p className="text-sm text-slate">
+          No {SERVICE_LABEL[service].toLowerCase()} requests in this span. Start the workload or use
+          the marketplace.
+        </p>
+      ) : (
+        <div className="grid gap-8 xl:grid-cols-2">
+          <div>
+            <h4 className="text-base font-semibold text-ink">Latency of good requests</h4>
+            <p className="mb-2 text-sm text-slate">Nearest-rank percentiles per bucket.</p>
+            <TimeChart
+              rows={latency}
+              series={LATENCY_SERIES}
+              domain={[from, to]}
+              bucketMs={snapshot.bucketMs}
+              formatValue={ms}
+              formatTime={clock}
+              tickStepMs={tickStepMs}
+              references={[
+                {
+                  value: data.latencyThresholdMs,
+                  label: `${ms(data.latencyThresholdMs)} threshold`,
+                },
+              ]}
+              label={`${SERVICE_LABEL[service]} latency over time`}
+              summary={`${latency.length} buckets. Highest p95 ${ms(Math.max(...p95s, 0))}; threshold ${ms(data.latencyThresholdMs)}.`}
+              tableCaption={`${SERVICE_LABEL[service]} latency percentiles per bucket`}
+            />
+          </div>
+          <div>
+            <h4 className="text-base font-semibold text-ink">Error rate</h4>
+            <p className="mb-2 text-sm text-slate">
+              Bad requests (unavailable, internal, timeout) as a share of valid ones.
+            </p>
+            <TimeChart
+              rows={errors}
+              series={ERROR_SERIES}
+              domain={[from, to]}
+              bucketMs={snapshot.bucketMs}
+              formatValue={(v) => percent(v, v > 0 && v < 0.1 ? 1 : 0)}
+              formatTime={clock}
+              tickStepMs={tickStepMs}
+              minYMax={0.05}
+              references={
+                target === null
+                  ? []
+                  : [
+                      {
+                        value: 1 - target,
+                        label: `Allowed by the objective: ${percent(1 - target, 1)}`,
+                      },
+                    ]
+              }
+              label={`${SERVICE_LABEL[service]} error rate over time`}
+              summary={`${errors.length} buckets. Worst bucket ${percent(worstBad, 1)} bad.`}
+              tableCaption={`${SERVICE_LABEL[service]} share of bad requests per bucket`}
+            />
+          </div>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+/** Measurements from this browser, the failure scenarios and the workload that drive them. */
+export function MeasuredView({
+  snapshot,
+  error,
+  settings,
+  onSettingsChange,
+  onRefresh,
+  onClear,
+}: {
+  snapshot: ReliabilitySnapshot | null;
+  error: ServiceError | null;
+  settings: SloSettings;
+  onSettingsChange: (next: SloSettings) => void;
+  onRefresh: () => void;
+  onClear: () => void;
+}) {
+  const frame = useMemo(
+    () => (snapshot ? measuredFrame(snapshot, settings) : null),
+    [snapshot, settings],
+  );
+  const views = useMemo(
+    () => (snapshot && frame ? evaluateSlos(snapshot, settings, frame) : []),
+    [snapshot, settings, frame],
+  );
+  const total = snapshot?.services.reduce((n, s) => n + s.totals.requests, 0) ?? 0;
+  const compressedWindow = duration((settings.windowDays * 86_400_000) / DEMO_TIME_SCALE);
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-8">
+      <div className="space-y-5">
+        <ScenarioControls />
+        <WorkloadPanel onTick={onRefresh} />
+      </div>
+
+      <div className="min-w-0 space-y-5">
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-rule bg-mist px-4 py-3 text-sm text-ink"
+        >
+          <p className="max-w-[72ch]">
+            <span className="font-semibold">Measured in this browser</span>:{' '}
+            {snapshot === null
+              ? 'reading measurements…'
+              : total === 0
+                ? 'no requests yet.'
+                : `${count(total)} requests from every tab since ${clock(snapshot.firstRequestAt!)}, ${duration(snapshot.generatedAt - snapshot.firstRequestAt!)} of data.`}{' '}
+            <span className="text-slate">
+              Timed around calls to the in-browser simulated backend; updates every 2 seconds.
+            </span>
+          </p>
+          <Button
+            variant="quiet"
+            size="sm"
+            onClick={onClear}
+            aria-disabled={total === 0 || undefined}
+          >
+            Clear measurements
+          </Button>
+        </div>
+
+        {error ? (
+          <InlineMessage tone="critical" title="Measurements could not be read" live="assertive">
+            {error.message}
+          </InlineMessage>
+        ) : null}
+
+        {snapshot && frame ? (
+          <>
+            <AlertPlate plate={plateFor(views)} source="measured-browser" />
+            <WindowControl
+              settings={settings}
+              onChange={onSettingsChange}
+              note={`Demo time is compressed ${DEMO_TIME_SCALE} times: the window is the last ${compressedWindow} of measurements, and a rule's hour is its last minute.`}
+            />
+            <SloGrid
+              views={views}
+              frame={frame}
+              source="measured-browser"
+              settings={settings}
+              onChange={onSettingsChange}
+            />
+            <MeasuredCharts snapshot={snapshot} settings={settings} />
+            <ServiceTable snapshot={snapshot} />
+            <ReservationFailures
+              failures={snapshot.reservationFailures}
+              source="measured-browser"
+            />
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+}

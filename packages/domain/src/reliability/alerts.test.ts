@@ -63,6 +63,15 @@ describe('sumWindow', () => {
     expect(sumWindow(series, 11, 30)).toEqual({ good: 1, valid: 2 });
     expect(sumWindow(series, 40, 50)).toEqual({ good: 0, valid: 0 });
   });
+
+  it('with a bucket width, also counts the bucket the window starts in', () => {
+    const series = [0, 10, 20, 30].map((start) => ({ start, good: 1, valid: 2 }));
+    // A 10-wide window ending at 32 starts at 22, inside the bucket that began at 20.
+    expect(sumWindow(series, 22, 32)).toEqual({ good: 1, valid: 2 });
+    expect(sumWindow(series, 22, 32, 10)).toEqual({ good: 2, valid: 4 });
+    // On a boundary both conventions agree.
+    expect(sumWindow(series, 20, 40, 10)).toEqual(sumWindow(series, 20, 40));
+  });
 });
 
 describe('multi-window evaluation', () => {

@@ -79,11 +79,23 @@ export interface CountsBucket extends EventCounts {
   start: number;
 }
 
-/** Sum of the buckets whose start lies in `[from, to)`. `series` must be sorted by start. */
-export function sumWindow(series: readonly CountsBucket[], from: number, to: number): EventCounts {
+/**
+ * Sum of the buckets in `[from, to)`. `series` must be sorted by start. With `bucketMs`, a
+ * bucket counts if it overlaps the window at all (it started up to one bucket before `from`):
+ * when "now" falls just after a bucket boundary, a window as short as one bucket still holds a
+ * full bucket of data instead of almost none. Without it, a bucket counts if it starts in the
+ * window, which is exact when `from` is a bucket boundary.
+ */
+export function sumWindow(
+  series: readonly CountsBucket[],
+  from: number,
+  to: number,
+  bucketMs = 0,
+): EventCounts {
   let good = 0;
   let valid = 0;
-  for (let i = lowerBound(series, from); i < series.length && series[i]!.start < to; i++) {
+  const first = bucketMs > 0 ? from - bucketMs + 1 : from;
+  for (let i = lowerBound(series, first); i < series.length && series[i]!.start < to; i++) {
     good += series[i]!.good;
     valid += series[i]!.valid;
   }
@@ -127,6 +139,8 @@ export interface AlertOptions {
   rules?: readonly BurnRateRule[];
   /** Divide every alert window by this (compressed demo time). Default 1. */
   timeScale?: number;
+  /** Bucket width of `series`; windows then include the bucket they start in (`sumWindow`). */
+  bucketMs?: number;
   /**
    * Fewer valid events than this in either window and the rule cannot fire. With very little
    * traffic one failure is a huge burn rate (1 bad of 3 is 67× a 99.5 % objective); real
@@ -145,12 +159,13 @@ export function evaluateBurnRateAlerts(
     rules = SRE_WORKBOOK_RULES,
     timeScale = 1,
     minValidEvents = 1,
+    bucketMs = 0,
   }: AlertOptions,
 ): AlertEvaluation[] {
   return rules.map((original) => {
     const rule = scaleRule(original, timeScale);
     const window = (windowMs: number): WindowBurn => {
-      const counts = sumWindow(series, now - windowMs, now);
+      const counts = sumWindow(series, now - windowMs, now, bucketMs);
       return { windowMs, counts, burnRate: burnRate(counts, target) };
     };
     const long = window(rule.longWindowMs);

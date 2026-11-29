@@ -80,16 +80,18 @@ export function EngineeringIndex() {
           </Board>
           <Board
             title="Reliability"
-            status={<Badge>Not built yet</Badge>}
+            href={routes.reliability()}
+            status={<Badge tone="positive">Live</Badge>}
             facts={[
-              'Search and reservation SLOs',
-              'Error budgets and burn rate',
-              'Failure scenarios',
+              'Search: 99.5% succeed, 95% within 400 ms',
+              'Reservations: 99.9% succeed, 99% within 1 s',
+              'Measured in your browser, plus a simulated 28 days',
             ]}
           >
-            Service-level indicators against objectives, error budgets over a chosen window, and
-            injected failures (slow responses, cache misses, outages, timeouts, reservation
-            conflicts) with the recovery they trigger. Arrives in the next phase.
+            Service-level indicators against objectives, error budgets and multi-window burn-rate
+            alerts. Switch on failure scenarios (slow responses, cache misses, an outage, partial
+            failures, timeouts, reservation conflicts) and watch the marketplace degrade and
+            recover.
           </Board>
         </ul>
       </div>

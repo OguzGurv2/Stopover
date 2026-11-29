@@ -35,9 +35,11 @@
   --color-caution-tint: #fbf0d6;
   --color-critical: #a12a1f;
   --color-critical-tint: #fae8e5;
-  /* The same status hues stepped for the ink surface (the verdict plate): 6.8:1 and 7.1:1 on ink. */
+  /* The same status hues stepped for the ink surface (the verdict and alert plates): 6.8:1,
+     7.1:1 and 6.5:1 on ink. */
   --color-positive-on-ink: #5cbf7c;
   --color-caution-on-ink: #e3a33b;
+  --color-critical-on-ink: #f28b7d;
 
   /*
    * Data series: the two arms of an experiment, in charts and legends only (never text, never
@@ -46,6 +48,15 @@
    */
   --color-series-a: #2d6cb5;
   --color-series-b: #c8611f;
+
+  /*
+   * Latency percentiles: an ordinal ramp in the enamel blue of series-a, light to dark as the
+   * percentile rises (p50, p95, p99). Charts and legends only. Validated with the dataviz
+   * ordinal checks on paper: monotone lightness, steps of at least 0.06, light end 2.2:1.
+   */
+  --color-latency-p50: #8fb0db;
+  --color-latency-p95: #2d6cb5;
+  --color-latency-p99: #173a66;
 
   --color-white: #ffffff;
   --color-transparent: transparent;
