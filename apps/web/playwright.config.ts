@@ -12,6 +12,7 @@ const channel = process.env.PW_CHANNEL === 'chrome' ? 'chrome' : undefined;
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: '**/local/**',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
