@@ -25,6 +25,7 @@ export {
 } from './config.js';
 export { evaluateFlag, validateFlags, type FlagDecision, type FlagReason } from './flags.js';
 export { exposureEventId, hashedUuid } from './exposure.js';
+export { formatCount, formatPercent, formatPoints, formatPValue } from './format.js';
 
 export * from './stats/estimate.js';
 export { normalCdf, normalQuantile, normalSurvival, twoSidedPValue } from './stats/normal.js';
@@ -58,3 +59,42 @@ export {
   type SrmInputArm,
   type SrmResult,
 } from './stats/srm.js';
+
+export {
+  accountedFor,
+  prepareExperimentData,
+  type EventAccounting,
+  type ParticipantOutcome,
+  type PreparedExperimentData,
+} from './analysis/participants.js';
+export { countMetric, METRICS, type Counts, type MetricDefinition } from './analysis/metrics.js';
+export {
+  analyseExperiment,
+  plannedSampleSizes,
+  type ExperimentAnalysis,
+  type Funnel,
+  type GuardrailAssessment,
+  type GuardrailStatus,
+  type MetricComparison,
+  type MetricRole,
+  type PlanStatus,
+  type ProportionSummary,
+  type Readiness,
+  type VariantSummary,
+} from './analysis/analyse.js';
+export {
+  cumulativeLooks,
+  peekingFalsePositiveRate,
+  type CumulativeView,
+  type Look,
+  type PeekingSimulationInput,
+  type PeekingSimulationResult,
+} from './peeking.js';
+export {
+  impliedConversion,
+  simulate,
+  simulatedDefinition,
+  type SimulationConfig,
+  type SimulationResult,
+  type StepProbabilities,
+} from './simulator.js';
