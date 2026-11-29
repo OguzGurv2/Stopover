@@ -1,0 +1,38 @@
+name: Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @stopover/web exec playwright install --with-deps chromium
+      - name: Build and test the static demo under the repository base path
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_STOPOVER_MODE: demo
+        run: |
+          pnpm build:web
+          pnpm test:e2e --workers=2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: demo-playwright-results
+          path: apps/web/test-results/
+          if-no-files-found: ignore

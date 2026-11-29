@@ -30,7 +30,7 @@ jobs:
       STOPOVER_LIVE_API_URL: http://127.0.0.1:4000
     steps:
       - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
@@ -38,12 +38,27 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:migrate
       - run: pnpm db:seed
-      - run: pnpm --filter @stopover/api... build
-      - name: Run integration tests against Postgres and Redis
+      - name: Build workspace packages and Nest API
+        run: |
+          pnpm build:packages
+          pnpm --filter @stopover/api build
+      - run: pnpm --filter @stopover/web exec playwright install --with-deps chromium
+      - name: Test the live API and local-mode web app
+        env:
+          NEXT_PUBLIC_STOPOVER_MODE: local
+          NEXT_PUBLIC_API_URL: ${{ env.STOPOVER_LIVE_API_URL }}
         shell: bash
         run: |
           node apps/api/dist/main.js > "$RUNNER_TEMP/stopover-api.log" 2>&1 &
           api_pid=$!
           trap 'kill "$api_pid" 2>/dev/null || true; tail -n 30 "$RUNNER_TEMP/stopover-api.log"' EXIT
-          curl --fail --silent --retry 20 --retry-connrefused --retry-delay 1 "$STOPOVER_LIVE_API_URL/health"
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 "$STOPOVER_LIVE_API_URL/health"
           pnpm test:integration
+          pnpm --filter @stopover/web build
+          pnpm --filter @stopover/web exec playwright test --config playwright.local.config.ts
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: local-playwright-results
+          path: apps/web/e2e/local/test-results/
+          if-no-files-found: ignore
