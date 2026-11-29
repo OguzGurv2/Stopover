@@ -8,8 +8,10 @@ import {
   type SearchResultItem,
   type SearchResultPage,
 } from '@stopover/contracts';
+import { BAD_EVENT_CODES } from '@stopover/domain';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isAbortError, useServices } from '@/platform';
+import { lastGoodPage, rememberPage } from './last-good';
 
 export type SearchStatus = 'loading' | 'ready' | 'error';
 
@@ -24,13 +26,20 @@ export interface StaySearchState {
   resultKey: string | null;
   loadingMore: boolean;
   moreError: ServiceError | null;
+  /**
+   * Set while live search is failing and the items are the last ones received for this query:
+   * when they arrived and how old they were when the fallback kicked in.
+   */
+  stale: { receivedAt: number; ageMs: number } | null;
 }
 
-export interface StaySearch extends StaySearchState {
+export interface StaySearch extends Omit<StaySearchState, 'stale'> {
   retry: () => void;
   loadMore: () => Promise<number>;
   /** True while the shown items belong to an older query. */
   stale: boolean;
+  /** The stale-result fallback, when live search is failing (see `StaySearchState`). */
+  fallback: StaySearchState['stale'];
 }
 
 export function queryKey(query: SearchQuery): string {
@@ -55,6 +64,10 @@ function toServiceError(error: unknown): ServiceError {
  *   not shift or repeat even if availability changes between pages.
  * - `initialPage` is the page pre-rendered at build time for the default query; it is reused
  *   instead of fetched again (no dates means no prices and no inventory to go stale).
+ * - Stale-result fallback: when the search fails for a system reason (the same failures that
+ *   count against the search SLO: unavailable, internal error, timeout) and this tab has
+ *   results for the same query from earlier, those are shown, with their age, instead of an
+ *   error. Answers such as an invalid query still show the error.
  */
 export function useStaySearch(
   query: SearchQuery,
@@ -72,6 +85,7 @@ export function useStaySearch(
     resultKey: initial ? DEFAULT_KEY : null,
     loadingMore: false,
     moreError: null,
+    stale: null,
   }));
   const [attempt, setAttempt] = useState(0);
   const skipFirst = useRef(Boolean(initial));
@@ -97,6 +111,7 @@ export function useStaySearch(
     }));
     services.marketplace.searchStays(queryRef.current, { signal: controller.signal }).then(
       (page) => {
+        rememberPage(key, page);
         setState({
           status: 'ready',
           items: page.items,
@@ -106,12 +121,29 @@ export function useStaySearch(
           resultKey: key,
           loadingMore: false,
           moreError: null,
+          stale: null,
         });
         onSearched.current?.(page);
       },
       (error: unknown) => {
         if (isAbortError(error)) return;
-        setState((s) => ({ ...s, status: 'error', error: toServiceError(error) }));
+        const failure = toServiceError(error);
+        const fallback = BAD_EVENT_CODES.has(failure.code) ? lastGoodPage(key) : undefined;
+        if (fallback) {
+          setState({
+            status: 'ready',
+            items: fallback.page.items,
+            total: fallback.page.total,
+            nextCursor: fallback.page.nextCursor,
+            error: failure,
+            resultKey: key,
+            loadingMore: false,
+            moreError: null,
+            stale: { receivedAt: fallback.receivedAt, ageMs: Date.now() - fallback.receivedAt },
+          });
+          return;
+        }
+        setState((s) => ({ ...s, status: 'error', error: failure, stale: null }));
       },
     );
     return () => controller.abort();
@@ -146,5 +178,6 @@ export function useStaySearch(
     }
   }, [services, state.nextCursor, state.loadingMore]);
 
-  return { ...state, retry, loadMore, stale: state.resultKey !== key };
+  const { stale: fallback, ...rest } = state;
+  return { ...rest, retry, loadMore, stale: state.resultKey !== key, fallback };
 }

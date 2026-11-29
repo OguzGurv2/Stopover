@@ -10,7 +10,7 @@ import {
   type RoomAvailability,
   type RoomType,
 } from '@stopover/contracts';
-import { addDays, BOOKING_HORIZON_DAYS } from '@stopover/domain';
+import { addDays, BAD_EVENT_CODES, BOOKING_HORIZON_DAYS } from '@stopover/domain';
 import {
   Button,
   DateRangeField,
@@ -140,6 +140,8 @@ export function StayAvailability({
   };
 
   const rooms = state.status === 'ready' ? state.response.rooms : null;
+  /** A system failure (not a bad request): the page degrades to browsing the rooms. */
+  const browseOnly = state.status === 'error' && BAD_EVENT_CODES.has(state.error.code);
   const freeUntil = state.status === 'ready' ? state.response.freeCancellationUntil : undefined;
 
   return (
@@ -197,7 +199,25 @@ export function StayAvailability({
         </InlineMessage>
       ) : null}
 
-      {state.status === 'error' ? (
+      {state.status === 'error' && browseOnly ? (
+        <InlineMessage
+          tone="caution"
+          className="mt-3"
+          live="polite"
+          title="Browse only: availability can't be checked right now"
+          action={
+            <Button variant="secondary" size="sm" onClick={() => setAttempt((n) => n + 1)}>
+              Check availability again
+            </Button>
+          }
+        >
+          <p>
+            You can read about every room below. Prices and reserving need a live availability
+            check, so they come back when it answers.
+          </p>
+          <p className="mt-1 text-sm text-slate">{state.error.message}</p>
+        </InlineMessage>
+      ) : state.status === 'error' ? (
         <InlineMessage
           tone="critical"
           className="mt-3"
@@ -224,6 +244,7 @@ export function StayAvailability({
             : null
         }
         loading={state.status === 'loading'}
+        unavailable={browseOnly}
         cancellationPolicy={cancellationPolicy}
         freeUntil={freeUntil}
         guests={query.guests}
@@ -241,6 +262,8 @@ export interface RoomListProps {
   /** The stay the `rooms` answer is for. */
   dates: { checkIn: string; checkOut: string } | null;
   loading?: boolean;
+  /** Availability is down: rooms are shown for browsing, without prices. */
+  unavailable?: boolean;
   cancellationPolicy: CancellationPolicy;
   freeUntil?: string | null;
   guests: number;
@@ -254,6 +277,7 @@ export function RoomList({
   rooms,
   dates,
   loading = false,
+  unavailable = false,
   cancellationPolicy,
   freeUntil,
   guests,
@@ -309,6 +333,7 @@ export function RoomList({
                   room={room}
                   availability={availability}
                   loading={loading}
+                  unavailable={unavailable}
                   hasDates={dates !== null || loading}
                   guests={guests}
                   stay={dates}
@@ -327,6 +352,7 @@ function RoomStatus({
   room,
   availability,
   loading,
+  unavailable,
   hasDates,
   guests,
   stay,
@@ -335,6 +361,7 @@ function RoomStatus({
   room: RoomType;
   availability: RoomAvailability | undefined;
   loading: boolean;
+  unavailable: boolean;
   hasDates: boolean;
   guests: number;
   stay: { checkIn: string; checkOut: string } | null;
@@ -346,6 +373,14 @@ function RoomStatus({
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-11 w-full" />
       </div>
+    );
+  }
+  if (unavailable) {
+    return (
+      <p className="text-sm text-slate">
+        Price and availability can&rsquo;t be checked right now, so this room can&rsquo;t be
+        reserved yet.
+      </p>
     );
   }
   if (!hasDates || !availability) {

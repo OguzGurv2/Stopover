@@ -25,7 +25,8 @@ type ReviewsState =
 
 /**
  * Reviews load lazily: their data is a separate chunk, requested only when this section gets
- * near the viewport (or immediately where IntersectionObserver is missing).
+ * near the viewport (or immediately where IntersectionObserver is missing). If the review
+ * service fails, the page degrades to everything but the reviews and says so.
  */
 export function StayReviews({
   accommodationId,
@@ -109,16 +110,20 @@ export function StayReviews({
 
       {state.status === 'error' ? (
         <InlineMessage
-          tone="critical"
-          title="Reviews could not be loaded"
-          live="assertive"
+          tone="caution"
+          title="Reviews are unavailable right now"
+          live="polite"
           action={
             <Button variant="secondary" size="sm" onClick={() => setAttempt((n) => n + 1)}>
-              Try again
+              Load reviews again
             </Button>
           }
         >
-          {state.error.message}
+          <p>
+            The rest of this page works without them: room details, prices and reserving come from
+            other services.
+          </p>
+          <p className="mt-1 text-sm text-slate">{state.error.message}</p>
         </InlineMessage>
       ) : null}
 

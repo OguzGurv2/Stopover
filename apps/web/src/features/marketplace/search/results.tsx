@@ -20,6 +20,8 @@ export interface ResultsProps {
   hasMore: boolean;
   /** Items belong to a previous query while a new one loads. */
   stale?: boolean;
+  /** Live search is failing and these are earlier results for the same query. */
+  fallback?: { receivedAt: number; ageMs: number } | null;
   error?: ServiceError | null;
   loadingMore?: boolean;
   moreError?: ServiceError | null;
@@ -49,6 +51,14 @@ export function resultsHeading(
   if (text === '') return `${stays} in ${plural(destinations.length, 'city', 'cities')}`;
   const city = destinations.find((d) => normalizeText(d.name) === normalizeText(text));
   return city ? `${stays} in ${city.name}` : `${stays} matching “${text}”`;
+}
+
+/** "less than a minute ago", "1 minute ago", "12 minutes ago", "2 hours ago". */
+export function formatAge(ms: number): string {
+  const minutes = Math.floor(ms / 60_000);
+  if (minutes < 1) return 'less than a minute ago';
+  if (minutes < 90) return `${plural(minutes, 'minute')} ago`;
+  return `${plural(Math.round(minutes / 60), 'hour')} ago`;
 }
 
 export function searchSummary(query: SearchQuery): string {
@@ -84,6 +94,7 @@ export function Results({
   total,
   hasMore,
   stale = false,
+  fallback = null,
   error,
   loadingMore = false,
   moreError,
@@ -163,12 +174,37 @@ export function Results({
       </div>
 
       <p role="status" className="sr-only">
-        {status === 'ready'
-          ? `${resultsHeading(total, query, destinations)}. Showing ${items.length}.`
-          : status === 'error'
-            ? 'Search failed.'
-            : ''}
+        {status === 'ready' && fallback
+          ? `Live search failed. Showing results from ${formatAge(fallback.ageMs)}.`
+          : status === 'ready'
+            ? `${resultsHeading(total, query, destinations)}. Showing ${items.length}.`
+            : status === 'error'
+              ? 'Search failed.'
+              : ''}
       </p>
+
+      {fallback ? (
+        <InlineMessage
+          className="mt-4"
+          tone="caution"
+          title={`Showing results from ${formatAge(fallback.ageMs)}`}
+          action={
+            onRetry ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                pending={status === 'loading'}
+                onClick={onRetry}
+              >
+                {status === 'loading' ? 'Trying live search…' : 'Try live search again'}
+              </Button>
+            ) : null
+          }
+        >
+          Live search is failing, so these are the last results this tab received for this search.
+          Prices and availability may have changed since; both are checked again before you reserve.
+        </InlineMessage>
+      ) : null}
 
       {!hasDates && status !== 'error' ? (
         <InlineMessage

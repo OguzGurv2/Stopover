@@ -102,6 +102,7 @@ export function SearchPage({ initialPage, destinations }: SearchPageProps) {
           total={search.total}
           hasMore={search.nextCursor !== null}
           stale={search.stale}
+          fallback={search.fallback}
           error={search.error}
           loadingMore={search.loadingMore}
           moreError={search.moreError}
