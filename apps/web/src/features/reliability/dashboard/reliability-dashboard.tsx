@@ -167,7 +167,10 @@ export function ReliabilityDashboard() {
 
   return (
     <>
-      <section aria-labelledby="reliability-title" className="border-b border-rule bg-paper">
+      <section
+        aria-labelledby="reliability-title"
+        className="border-b border-rule bg-linear-to-b from-canal-tint to-paper"
+      >
         <div className="mx-auto max-w-6xl px-4 pt-5 pb-6 sm:px-6 lg:pt-7">
           <nav aria-label="Breadcrumb" className="text-sm text-slate">
             <ol className="flex flex-wrap gap-x-2">

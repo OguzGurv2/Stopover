@@ -71,7 +71,7 @@ export function searchSummary(query: SearchQuery): string {
 
 function ResultSkeleton() {
   return (
-    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 overflow-hidden rounded-panel border border-rule bg-paper p-3 sm:grid-cols-[11rem_minmax(0,1fr)_11.5rem] sm:gap-5">
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 overflow-hidden rounded-panel border border-rule bg-paper p-3 sm:grid-cols-[11rem_minmax(0,1fr)_11.5rem] sm:gap-5 xl:grid-cols-[13rem_minmax(0,1fr)_12rem]">
       <Skeleton className="aspect-square sm:-my-3 sm:-ml-3 sm:aspect-auto sm:min-h-44 sm:rounded-none" />
       <div className="space-y-2 pt-1">
         <Skeleton className="h-5 w-2/3" />
@@ -149,7 +149,7 @@ export function Results({
     <section aria-labelledby="results-heading" className="min-w-0">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule pb-4">
         <div className="min-w-0">
-          <h2 id="results-heading" className="display-tight text-3xl text-ink">
+          <h2 id="results-heading" className="display-tight text-3xl text-ink lg:text-4xl">
             {status === 'ready' || refreshing
               ? resultsHeading(total, query, destinations)
               : 'Stays'}
@@ -220,8 +220,7 @@ export function Results({
             ) : null
           }
         >
-          Every price is the total for your stay, with taxes and fees included. Price filters and
-          price sorting switch on once dates are set.
+          Set your dates to compare total prices and use price filters and sorting.
         </InlineMessage>
       ) : null}
 

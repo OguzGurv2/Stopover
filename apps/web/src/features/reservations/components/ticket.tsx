@@ -22,13 +22,18 @@ export function Ticket({
     <article
       aria-labelledby={labelledBy}
       className={cx(
-        'relative grid rounded-panel border border-rule bg-paper md:grid-cols-[minmax(0,1fr)_16rem]',
-        muted && 'bg-mist',
+        'relative grid rounded-panel border border-rule md:grid-cols-[minmax(0,1fr)_16rem]',
+        muted ? 'bg-mist' : 'bg-paper',
         className,
       )}
     >
       <div className="min-w-0 p-4 sm:p-5">{main}</div>
-      <div className="relative border-t-2 border-dashed border-rule p-4 sm:p-5 md:border-t-0 md:border-l-2">
+      <div
+        className={cx(
+          'relative min-w-0 rounded-b-panel border-t-2 border-dashed border-rule p-4 sm:p-5 md:rounded-r-panel md:rounded-bl-none md:border-t-0 md:border-l-2',
+          !muted && 'bg-brand-sky/30',
+        )}
+      >
         {/* Notches where the perforation meets the edge of the ticket. */}
         <span
           aria-hidden="true"

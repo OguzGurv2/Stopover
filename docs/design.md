@@ -10,38 +10,22 @@ so a class like `bg-blue-500` does not exist and every colour on screen is one o
 
 ## Type
 
-**Barlow Condensed (semibold)** sets property names, page headings and totals. It is a
-grotesque drawn after highway and transit signage: narrow, upright, readable at a distance. That
-suits a product named after a stop on a journey, and it is practical. Long names such as
-"Lantern Residences" fit a results column on a phone, and a total like €1,284.50 can be large
-without pushing the layout around.
-
-**Atkinson Hyperlegible Next** sets everything else. It was designed for low-vision readers,
-and its letterforms are deliberately unambiguous: the zero is slashed, I, l and 1 differ, and
-so do 6, 8 and B. On a page made of prices, dates and booking references, that is a functional
-choice rather than a style.
-
-The two faces are clearly different (condensed against normal width), so one never looks like a
-mistake for the other. The scale is a classical progression: 12, 14, 16, 18, 21, 24, 30, 40 and
-48 px. Prices in tables use tabular figures so columns line up. Body text sits at 16 px with a
-1.5 line height and lines stay under about 70 characters.
-
-Both fonts are self-hosted through `next/font/local` from files in `apps/web/src/app/fonts`
-(SIL Open Font License, licences next to the files). No request goes to a font service.
-
-Not used: all-caps labels, letter-spaced eyebrows above headings, monospace for data, italic
-accents in headlines.
+**Atkinson Hyperlegible Next** sets headings, controls and body copy. Closely spaced, heavier
+headings echo the wordmark. Regular text keeps the font’s deliberately distinct digits and
+letterforms, which help with prices, dates and booking references. Prices use tabular figures.
+The variable font is self-hosted with `next/font/local`. Its SIL Open Font License is in
+`apps/web/src/app/fonts`.
 
 ## Colour
 
-The neutrals have a slight green cast, like weathered enamel station signs. The page background
-(`platform`, #EDF1F0) is a cool grey; content sits on white (`paper`). Text is `ink` (#15262B,
-15.6:1 on white), secondary text is `slate` (#4B5D62, 6.9:1).
+The [wordmark](../apps/web/public/stopover-wordmark.svg) supplies both brand colours. Deep blue
+(`canal`, #075B83) marks buttons, links and focus on light surfaces, with 7.4:1 contrast on
+white. Pale cyan (`brand-sky`, #ADE3EC) accents dark surfaces and selected city links. The
+[favicon](../apps/web/src/app/icon.svg) uses the wordmark’s second “O”, including its blue crossbar.
 
-There is one brand colour, `canal` (#0B5F6E, 7.3:1 on white). It marks things you can act on:
-buttons, links, the focus ring, the selected state. A deep blue-green was chosen because blue is
-the default of the whole travel category and the facade drawings and room photos are warm, so a
-cool action colour stays easy to find among them.
+`platform` (#EFF5F8) frames white surfaces. The main text is navy (`ink`, #10283A, 15.1:1 on
+white). Secondary text is `slate` (#465E70, 6.8:1 on white). Pale cyan has 10.8:1 contrast on
+navy.
 
 Status colours carry meaning and nothing else, and always come with words or an icon:
 
@@ -51,8 +35,8 @@ Status colours carry meaning and nothing else, and always come with words or an 
 | `caution`  | #7D4F00 | Non-refundable rates, a changed price, data at risk |
 | `critical` | #A12A1F | Errors, sold-out rooms, the cancel action           |
 
-Each has a tint for backgrounds; text on its tint is above 5.5:1. Form control outlines use
-`control` (#74878B), which keeps 3.3:1 against both backgrounds as WCAG 1.4.11 asks.
+Each has a corresponding background tint. Form control outlines use `control` (#687F91), which
+has 3.8:1 contrast against the platform background.
 
 ## Engineering pages
 
@@ -61,11 +45,10 @@ tooling: tables with tabular figures, a left rail of controls where the search p
 filters, and panels that each name where their numbers come from ("Simulated", "Your demo
 data").
 
-**One loud element.** The decision-readiness verdict is an ink plate, the same ink as the
-disclaimer bar, with the verdict set in the signage face and a status stripe. Everything else on
-the experiments page is quiet so that "Not decision-ready" cannot be missed. On the ink plate the
-status hues use lighter steps (`positive-on-ink` #5CBF7C, `caution-on-ink` #E3A33B, 6.8:1 and
-7.1:1), because the light-surface steps fall to about 2.3:1 there.
+**Decision readiness.** The verdict is an ink plate with a large heading and status stripe.
+Surrounding panels stay quiet so the verdict stands out. On the ink plate the
+status hues use lighter steps (`positive-on-ink` #5CBF7C and `caution-on-ink` #E3A33B, with
+6.6:1 and 6.9:1 contrast on ink).
 
 **Data colours.** The two arms of an experiment have their own tokens, used for chart marks and
 legend swatches only, never for text or actions: `series-a` #2D6CB5 (enamel blue, control) and
@@ -78,7 +61,7 @@ drawn in ink: it belongs to neither.
 **Reliability page.** The same structure: a header with a status aside (failure scenarios in
 this browser), a left rail of controls (scenarios, workload), and one loud element, an ink
 alert plate that names the most urgent thing about the objectives (paging, a ticket, a spent or
-low budget, or all met). Its status stripe uses `critical-on-ink` (#F28B7D, 6.5:1 on ink) for
+low budget, or all met). Its status stripe uses `critical-on-ink` (#F28B7D, 6.3:1 on ink) for
 pages. Error budgets are meters whose fill is what remains, coloured by the status tokens and
 always paired with the words ("74% left", "Overspent"). Source tags print the project's exact
 source names (`measured-browser`, `simulated`, `measured-local-api`). While a failure scenario
@@ -104,7 +87,8 @@ range input.
 
 ## Imagery
 
-Two kinds of picture, each with one job.
+A Lisbon street photograph establishes a real destination on the homepage. Two local WebP crops
+frame the tram for desktop and mobile. [Photo credit](credits.md#homepage-photograph)
 
 **Room photos** answer "what will the room be like". They are free Unsplash stock photos,
 loaded from Unsplash's image CDN at the exact size and crop each frame needs (a custom
@@ -136,15 +120,15 @@ flush with the row's edge, so a result is one shape rather than a box inside a b
 sits alone in its own column at the size of a heading; the nightly average is never shown on its
 own. Without dates there is no price at all, only "Add dates to see prices".
 
-Spacing follows a 4 px grid. Content is at most 72 rem wide, with a 15.5 rem filter rail on
-large screens; on phones the filters fold behind a button and the form stacks. Every touch target
-is at least 24 px, most are 44 px.
+Spacing follows a 4 px grid. The homepage pairs the search heading with a city photograph and
+places the search fields on a white card. City shortcuts reuse the normal search URL. The
+marketplace is at most 80 rem wide, with a 15.5 rem filter rail on large screens. On phones the
+filters fold behind a button and the form stacks.
 
-Radii follow hierarchy: 3 px for plates (badges, the review score), 6 px for controls, 10 px
-for panels. Nothing has a shadow except things that float above the page (dialogs, the
-suggestion list).
+Plates use a 5 px radius, controls 8 px and panels 16 px. Floating dialogs and suggestion lists
+use a stronger shadow than hovered cards.
 
-The review score is a small outlined plate with the number in the signage face, next to a word
+The review score is a small outlined plate with a bold number, next to a word
 ("Excellent") and the review count. Booked stays are drawn as tickets: the stay on the left, the
 price on a stub separated by a perforation. That shape is reserved for things you have actually
 booked.
@@ -157,8 +141,9 @@ they stand alone. No emoji.
 
 ## Motion
 
-None that plays by itself. The only transitions are colour changes on hover and focus. Reduced
-motion turns even those off.
+The homepage enters once with a short rise and a subtle photograph zoom. Cards and controls
+respond to pointing and pressing. Reduced-motion preferences remove spatial movement and shorten
+transitions.
 
 ## Words
 
@@ -169,7 +154,5 @@ fictional.
 
 ## Deliberately avoided
 
-Gradient or blob backgrounds, glass effects, glows and drop shadows on cards, a marketing hero
-with a slogan, rows of three feature cards, centred everything, emoji, scarcity or urgency
-badges ("only 1 left"), countdowns, fake testimonials, and the blue-and-yellow of the best-known
-booking site.
+Scarcity badges, countdowns and testimonials would misrepresent the fictional inventory. The
+interface shows actual demo availability, prices and cancellation terms.

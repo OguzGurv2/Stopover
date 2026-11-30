@@ -316,12 +316,17 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:py-8">
       <Link
         href={stayBackHref}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-canal underline-offset-4 hover:underline"
+        className="group inline-flex items-center gap-1.5 text-sm font-medium text-canal underline-offset-4 hover:text-canal-strong hover:underline motion-safe:transition-colors"
       >
-        <IconArrowLeft size={16} />
+        <IconArrowLeft
+          size={16}
+          className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-x-0.5"
+        />
         Back to {stay.name}
       </Link>
-      <h1 className="display-tight mt-3 text-4xl text-ink sm:text-5xl">Review and reserve</h1>
+      <h1 className="display-tight mt-3 text-4xl font-bold text-ink sm:text-5xl">
+        Review and reserve
+      </h1>
       <p className="mt-2 max-w-[60ch] text-slate">
         Check the room, dates, price and cancellation terms. Nothing is reserved until you confirm.
       </p>
@@ -371,8 +376,8 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
       ) : null}
 
       {(phase.kind === 'checking' || phase.kind === 'review') && room && request ? (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
-          <div className="space-y-6">
+        <div className="mt-6 grid gap-5 border-t border-rule pt-5 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
+          <div className="min-w-0 space-y-5">
             <section
               aria-labelledby="your-stay"
               className="rounded-panel border border-rule bg-paper p-4 sm:p-5"
@@ -380,7 +385,7 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
               <h2 id="your-stay" className="sr-only">
                 Your stay
               </h2>
-              <div className="flex gap-4">
+              <div className="flex gap-3 sm:gap-4">
                 <StayPhoto
                   stay={stay}
                   photo={cardPhoto(stay)}
@@ -389,7 +394,7 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
                   className="aspect-[4/3] w-28 shrink-0 self-start rounded-plate sm:w-36"
                 />
                 <div className="min-w-0">
-                  <p className="display-tight text-2xl text-ink">{stay.name}</p>
+                  <p className="display-tight text-2xl font-bold text-ink">{stay.name}</p>
                   <p className="text-sm text-slate">
                     {stay.neighbourhood}, {stay.destinationName}
                   </p>
@@ -399,7 +404,7 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
                   </p>
                 </div>
               </div>
-              <dl className="mt-5 grid gap-x-6 gap-y-3 border-t border-rule pt-4 text-sm sm:grid-cols-2">
+              <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-rule pt-4 text-sm sm:gap-x-5">
                 <div>
                   <dt className="text-slate">Check-in</dt>
                   <dd className="font-medium text-ink">
@@ -425,7 +430,10 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
               </dl>
             </section>
 
-            <section aria-labelledby="cancellation-heading">
+            <section
+              aria-labelledby="cancellation-heading"
+              className="rounded-panel border border-rule bg-paper p-4 sm:p-5"
+            >
               <h2 id="cancellation-heading" className="display-tight text-2xl text-ink">
                 Cancellation
               </h2>
@@ -436,7 +444,7 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
                     freeUntil={phase.availability.freeCancellationUntil}
                     className="mt-2"
                   />
-                  <p className="mt-1 max-w-[60ch] text-ink">
+                  <p className="mt-2 max-w-[60ch] text-sm text-ink">
                     {cancellationExplanation(
                       stay.cancellationPolicy,
                       phase.availability.freeCancellationUntil,
@@ -451,7 +459,7 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
 
             <section
               aria-labelledby="no-details-heading"
-              className="flex gap-3 rounded-panel border border-rule bg-mist p-4"
+              className="flex gap-3 rounded-panel bg-brand-sky/40 p-4"
             >
               <IconInfo size={20} className="mt-0.5 shrink-0 text-canal" />
               <div>
@@ -468,7 +476,7 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
           </div>
 
           <aside aria-labelledby="price-heading" className="lg:sticky lg:top-6 lg:self-start">
-            <div className="rounded-panel border border-rule bg-paper p-4 sm:p-5">
+            <div className="rounded-panel border border-rule border-t-4 border-t-brand-sky bg-paper p-4 sm:p-5">
               <h2 id="price-heading" className="display-tight text-2xl text-ink">
                 Price for your stay
               </h2>
@@ -476,7 +484,7 @@ export function BookingFlow({ stay, roomTypes }: BookingFlowProps) {
                 <PriceBreakdown
                   price={phase.price}
                   showNights
-                  className="mt-3"
+                  className="mt-3 [&_tfoot_td]:text-3xl [&_tfoot_td]:font-bold [&_tfoot_td]:text-canal"
                   caption="Price for your stay"
                 />
               ) : (
@@ -583,19 +591,21 @@ function Confirmation({
   localMode: boolean;
 }) {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className="display-tight text-4xl text-ink focus:outline-none sm:text-5xl"
-      >
-        Reserved
-      </h1>
-      <p className="mt-2 text-lg text-slate">
-        Booking reference{' '}
-        <span className="tabular font-medium text-ink">{bookingReference(reservation.id)}</span>. It
-        is saved {localMode ? 'by the local API' : 'in this browser'} and listed under your trips.
-      </p>
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:py-8">
+      <header className="rounded-panel border border-rule border-l-4 border-l-positive bg-paper p-4 sm:p-6">
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="display-tight text-4xl font-bold text-ink focus:outline-none sm:text-5xl"
+        >
+          Reserved
+        </h1>
+        <p className="mt-2 max-w-[60ch] text-slate">
+          Booking reference{' '}
+          <span className="tabular font-bold text-ink">{bookingReference(reservation.id)}</span>. It
+          is saved {localMode ? 'by the local API' : 'in this browser'} and listed under your trips.
+        </p>
+      </header>
       {afterTimeout ? (
         <InlineMessage className="mt-4" tone="info" title="Confirmed after a timeout">
           The earlier answers did not arrive in time, so the same request was sent again with the
@@ -606,7 +616,7 @@ function Confirmation({
         className="mt-6"
         labelledBy="confirmed-stay"
         main={
-          <div className="flex gap-4">
+          <div className="flex gap-3 sm:gap-4">
             <StayPhoto
               stay={stay}
               photo={cardPhoto(stay)}
@@ -614,7 +624,7 @@ function Confirmation({
               className="aspect-[4/3] w-24 shrink-0 self-start rounded-plate sm:w-32"
             />
             <div className="min-w-0">
-              <h2 id="confirmed-stay" className="display-tight text-2xl text-ink">
+              <h2 id="confirmed-stay" className="display-tight text-2xl font-bold text-ink">
                 {reservation.accommodationName}
               </h2>
               <p className="text-sm text-slate">{reservation.roomTypeName}</p>
@@ -631,7 +641,7 @@ function Confirmation({
         stub={
           <div>
             <p className="text-sm text-slate">Total</p>
-            <p className="display-tight tabular text-3xl text-ink">
+            <p className="display-tight tabular text-3xl font-bold text-canal">
               {money(reservation.price.totalCents)}
             </p>
             <CancellationTerms

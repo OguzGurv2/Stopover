@@ -147,7 +147,7 @@ export function StayAvailability({
   return (
     <div>
       <form
-        className="grid gap-3 rounded-panel border border-rule bg-paper p-4 sm:grid-cols-[minmax(0,1fr)_9.5rem_auto] sm:items-start"
+        className="grid gap-3 rounded-panel border border-rule bg-paper p-4 sm:grid-cols-[minmax(0,1fr)_9.5rem] sm:items-start md:grid-cols-[minmax(0,1fr)_9.5rem_auto]"
         onSubmit={(event) => {
           event.preventDefault();
           update();
@@ -156,6 +156,7 @@ export function StayAvailability({
         <DateRangeField
           legend="Your dates"
           hideLegend
+          className="min-w-0"
           checkIn={draft.checkIn}
           checkOut={draft.checkOut}
           onChange={(range) => {
@@ -178,8 +179,8 @@ export function StayAvailability({
           incrementLabel="Add a guest"
           describeValue={(n) => plural(n, 'guest')}
         />
-        <div className="sm:pt-6">
-          <Button type="submit" variant="primary" className="w-full sm:w-auto">
+        <div className="sm:col-span-2 md:col-span-1 md:pt-6">
+          <Button type="submit" variant="primary" className="w-full md:w-auto">
             Check availability
           </Button>
         </div>
@@ -300,7 +301,7 @@ export function RoomList({
           return (
             <li
               key={room.id}
-              className="grid gap-4 overflow-hidden rounded-panel border border-rule bg-paper p-4 sm:grid-cols-[9rem_minmax(0,1fr)] md:grid-cols-[10rem_minmax(0,1fr)_17rem]"
+              className="grid gap-4 overflow-hidden rounded-panel border border-rule bg-paper p-4 focus-within:border-canal/50 motion-safe:transition-colors sm:grid-cols-[9rem_minmax(0,1fr)] md:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[10rem_minmax(0,1fr)_17rem]"
             >
               <StayPhoto
                 stay={stay}
@@ -310,7 +311,7 @@ export function RoomList({
                 className="-mx-4 -mt-4 aspect-[3/2] sm:mx-0 sm:-my-4 sm:-ml-4 sm:aspect-auto sm:min-h-36 sm:self-stretch"
               />
               <div className="min-w-0">
-                <h3 className="display-tight text-xl text-ink">{room.name}</h3>
+                <h3 className="display-tight text-2xl text-ink">{room.name}</h3>
                 <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate">
                   <li className="inline-flex items-center gap-1.5">
                     <IconBed size={16} />
@@ -327,7 +328,7 @@ export function RoomList({
                 </ul>
                 <p className="mt-2 max-w-[60ch] text-sm text-ink">{room.description}</p>
               </div>
-              <div className="border-t border-rule pt-3 sm:col-span-2 md:col-span-1 md:border-t-0 md:border-l md:pt-0 md:pl-4">
+              <div className="min-w-0 rounded-control bg-platform p-3 sm:col-span-2 lg:col-span-1 lg:self-start">
                 <RoomStatus
                   accommodationId={accommodationId}
                   room={room}
@@ -409,15 +410,17 @@ function RoomStatus({
     <div className="flex flex-col gap-2">
       <div>
         <p className="tabular">
-          <span className="display-tight text-3xl text-ink">{money(price.totalCents)}</span>{' '}
+          <span className="display-tight text-3xl font-bold text-canal">
+            {money(price.totalCents)}
+          </span>{' '}
           <span className="text-sm text-slate">total</span>
         </p>
         <p className="text-sm text-slate">
           {plural(price.nightCount, 'night')}, {plural(guests, 'guest')}, taxes and fees included
         </p>
       </div>
-      <details className="group text-sm">
-        <summary className="cursor-pointer font-medium text-canal underline-offset-4 hover:underline">
+      <details className="text-sm">
+        <summary className="cursor-pointer font-medium text-canal underline-offset-4 hover:text-canal-strong hover:underline motion-safe:transition-colors">
           Price breakdown
         </summary>
         <PriceBreakdown

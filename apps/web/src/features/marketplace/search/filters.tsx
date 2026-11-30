@@ -88,7 +88,11 @@ export function Filters({ query, onApply, id }: FiltersProps) {
   };
 
   return (
-    <section id={id} aria-labelledby="filters-heading" className="space-y-6">
+    <section
+      id={id}
+      aria-labelledby="filters-heading"
+      className="space-y-6 rounded-panel border border-rule bg-paper p-4 sm:p-5"
+    >
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="filters-heading" className="display-tight text-2xl text-ink">
           Filters

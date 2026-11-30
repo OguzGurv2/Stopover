@@ -1,5 +1,10 @@
 # Credits
 
+## Homepage photograph
+
+The Lisbon tram photograph is by Felicia Varzari. Stopover serves desktop and mobile crops
+under the [Unsplash License](https://unsplash.com/license). [Original photograph](https://unsplash.com/photos/yellow-tram-on-a-street-in-lisbon-portugal-jF_7Fr2izAQ)
+
 ## Room photos
 
 Stopover shows Unsplash stock photos of rooms. They illustrate the kind of room on offer; they do
@@ -69,8 +74,6 @@ a unit test keeps the two in step.
 
 - Atkinson Hyperlegible Next, by the Braille Institute and Applied Design Works, SIL Open Font
   License 1.1 (`apps/web/src/app/fonts/OFL-atkinson-hyperlegible-next.txt`).
-- Barlow Condensed, by Jeremy Tribby, SIL Open Font License 1.1
-  (`apps/web/src/app/fonts/OFL-barlow.txt`).
 
 ## Illustrations and icons
 

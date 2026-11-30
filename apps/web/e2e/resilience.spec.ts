@@ -2,7 +2,7 @@ import { expect, test, useStandInPhotos } from './fixtures';
 import { stayDates } from './helpers';
 
 test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false });
+  test.use({ javaScriptEnabled: false, viewport: { width: 360, height: 800 } });
 
   test('the search page still lists stays and explains what needs JavaScript', async ({ page }) => {
     await page.goto('./');
@@ -10,8 +10,9 @@ test.describe('without JavaScript', () => {
     await expect(
       page.getByRole('list', { name: 'Search results' }).getByRole('article'),
     ).toHaveCount(12);
-    // Playwright's text engine skips <noscript>; check the markup the browser is showing.
+    await expect(page.locator('noscript p').first()).toBeVisible();
     expect(await page.content()).toContain('Filters, sorting and live search need JavaScript');
+    await expect(page.getByRole('navigation', { name: 'Browse by city' })).toHaveCount(0);
     await expect(page.getByRole('search')).toHaveAttribute('method', 'get');
     await page.getByRole('list', { name: 'Search results' }).getByRole('link').first().click();
     await expect(page.getByRole('heading', { name: 'Rooms and prices' })).toBeVisible();

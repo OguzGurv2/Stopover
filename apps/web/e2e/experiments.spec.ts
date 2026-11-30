@@ -2,6 +2,7 @@ import { exposureEventId, formatCount, SEARCH_CARD_EXPERIMENT } from '@stopover/
 import type { Page } from '@playwright/test';
 import { DEFAULT_SETTINGS, runSimulation } from '../src/features/experiments/simulation/settings';
 import { CONTROL_PARTICIPANT, expect, test, TREATMENT_PARTICIPANT } from './fixtures';
+import { stayDates } from './helpers';
 
 interface StoredEvent {
   eventId: string;
@@ -119,6 +120,28 @@ test.describe('experiments dashboard', () => {
 
 test.describe('search cards in B', () => {
   test.use({ participant: TREATMENT_PARTICIPANT });
+
+  test('long-stay totals fit in the treatment price column', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    const { checkIn, checkOut } = stayDates(30, 30);
+    await page.goto(`./?q=Paris&checkin=${checkIn}&checkout=${checkOut}`);
+    const card = firstCard(page);
+    await expect(card).toHaveAttribute('data-variant', 'total-first');
+    await expect(card).toContainText('Total for 30 nights');
+    const total = card.getByText(/^€\d{1,3},\d{3}\.\d{2}$/).first();
+    await expect(total).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await total.evaluate((element) => {
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        return (
+          text.getClientRects().length === 1 &&
+          text.getBoundingClientRect().right <= element.getBoundingClientRect().right + 1
+        );
+      }),
+    ).toBe(true);
+  });
 
   test('log exactly one exposure, and keep the variant across reloads', async ({ page }) => {
     const expectedId = exposureEventId(

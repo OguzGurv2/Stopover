@@ -1,6 +1,25 @@
 import { expect, test } from './fixtures';
 import { singleUnitStay, stayDates, tabTo } from './helpers';
 
+test('city shortcuts keep dates and guests and update the current city', async ({ page }) => {
+  const { checkIn, checkOut } = stayDates(30, 3);
+  await page.goto(`./?q=Lisbon&checkin=${checkIn}&checkout=${checkOut}&guests=3`);
+  const cities = page.getByRole('navigation', { name: 'Browse by city' });
+  await expect(cities.getByRole('link', { name: 'Lisbon' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+
+  const paris = cities.getByRole('link', { name: 'Paris', exact: true });
+  await paris.click();
+  await expect(page).toHaveURL(
+    new RegExp(`q=Paris&checkin=${checkIn}&checkout=${checkOut}&guests=3`),
+  );
+  await expect(page.getByRole('heading', { name: /stays in Paris/ })).toBeVisible();
+  await expect(paris).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('combobox', { name: 'Destination' })).toHaveValue('Paris');
+});
+
 test('search, open a stay, reserve, see it in Trips and cancel it', async ({ page }) => {
   const { checkIn, checkOut } = stayDates(35, 3);
   await page.goto('./');

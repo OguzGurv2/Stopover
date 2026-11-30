@@ -54,9 +54,9 @@ export function StayCard({
       aria-labelledby={headingId}
       data-variant={variant}
       className={cx(
-        'group relative grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-3 overflow-hidden rounded-panel border border-rule bg-paper p-3',
-        'sm:grid-cols-[11rem_minmax(0,1fr)_11.5rem] sm:gap-x-5',
-        'hover:border-control has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-canal',
+        'stopover-stay-card group relative grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-3 overflow-hidden rounded-panel border border-rule bg-paper p-3',
+        'sm:grid-cols-[11rem_minmax(0,1fr)_11.5rem] sm:gap-x-5 xl:grid-cols-[13rem_minmax(0,1fr)_12rem]',
+        'transition-[border-color,box-shadow] duration-200 hover:border-canal/50 hover:shadow-card has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-canal',
       )}
     >
       {/* Flush with the card's edge from sm up (one rounded shape, not a box in a box). */}
@@ -64,7 +64,7 @@ export function StayCard({
         stay={stay}
         photo={cardPhoto(stay)}
         aspect="1:1"
-        sizes="(min-width: 640px) 188px, 104px"
+        sizes="(min-width: 1280px) 220px, (min-width: 640px) 188px, 104px"
         priority={priority}
         className="aspect-square self-start rounded-plate sm:-my-3 sm:-ml-3 sm:aspect-auto sm:min-h-44 sm:self-stretch sm:rounded-none"
       />
@@ -74,7 +74,7 @@ export function StayCard({
           ref={headingRef}
           tabIndex={-1}
           id={headingId}
-          className="display-tight text-xl leading-6 text-ink focus:outline-none"
+          className="display-tight text-xl leading-6 text-ink focus:outline-none xl:text-2xl"
         >
           <Link
             href={href}
@@ -107,7 +107,7 @@ export function StayCard({
 
       <div
         className={cx(
-          'col-span-2 flex flex-col border-t border-rule pt-3 sm:col-span-1 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5',
+          'col-span-2 flex min-w-0 flex-col border-t border-rule pt-3 sm:col-span-1 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5',
           totalFirst ? 'gap-2' : 'gap-1',
         )}
       >
@@ -117,7 +117,7 @@ export function StayCard({
               <p className="text-sm font-medium text-ink">
                 Total for {plural(offer.price.nightCount, 'night')}
               </p>
-              <p className="display-tight tabular -mt-1 text-4xl text-ink">
+              <p className="display-tight tabular -mt-1 text-4xl wrap-anywhere text-canal sm:text-3xl">
                 {money(offer.price.totalCents)}
               </p>
               <p className="text-sm text-slate">
@@ -141,8 +141,8 @@ export function StayCard({
             </>
           ) : (
             <div className="flex items-end justify-between gap-3 sm:h-full sm:flex-col sm:items-end sm:text-right">
-              <div>
-                <p className="tabular">
+              <div className="min-w-0">
+                <p className="tabular wrap-anywhere">
                   <span className="display-tight text-3xl text-ink">
                     {money(offer.price.totalCents)}
                   </span>{' '}

@@ -18,13 +18,6 @@ const textFace = localFont({
   fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
 });
 
-const displayFace = localFont({
-  src: [{ path: './fonts/barlow-condensed-latin-600.woff2', weight: '600', style: 'normal' }],
-  variable: '--font-display-face',
-  display: 'swap',
-  fallback: ['Arial Narrow', 'ui-sans-serif', 'sans-serif'],
-});
-
 export const metadata: Metadata = {
   title: {
     default: `${BRAND.name}: short stays, full price up front`,
@@ -34,12 +27,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#ffffff',
+  themeColor: '#075b83',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB" className={`${textFace.variable} ${displayFace.variable}`}>
+    <html lang="en-GB" className={textFace.variable}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"

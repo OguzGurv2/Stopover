@@ -122,12 +122,14 @@ export function TripsPage({ stays }: { stays: Readonly<Record<string, TripStay>>
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:py-8">
-      <h1 className="display-tight text-4xl text-ink sm:text-5xl">Your trips</h1>
-      <p className="mt-2 max-w-[62ch] text-slate">
-        {platform.mode === 'local'
-          ? 'The local API stores your fictional reservations under the anonymous ID held in this browser.'
-          : 'Reservations made in this browser. They are fictional and tied to an anonymous ID stored here, not to an account, so they do not follow you to another browser.'}
-      </p>
+      <header className="border-b border-rule pb-5">
+        <h1 className="display-tight text-4xl font-bold text-ink sm:text-5xl">Your trips</h1>
+        <p className="mt-2 max-w-[62ch] text-slate">
+          {platform.mode === 'local'
+            ? 'The local API stores your fictional reservations under the anonymous ID held in this browser.'
+            : 'Reservations made in this browser. They are fictional and tied to an anonymous ID stored here, not to an account, so they do not follow you to another browser.'}
+        </p>
+      </header>
 
       {storage === 'memory' ? (
         <InlineMessage className="mt-4" tone="caution" title="Trips will not be kept">
@@ -175,7 +177,7 @@ export function TripsPage({ stays }: { stays: Readonly<Record<string, TripStay>>
       ) : null}
 
       {groups && state.status === 'ready' && state.reservations.length === 0 ? (
-        <div className="mt-6 rounded-panel border border-dashed border-control bg-paper px-5 py-8">
+        <div className="mt-6 rounded-panel border border-rule border-t-4 border-t-brand-sky bg-paper px-5 py-6 sm:px-6">
           <h2 className="display-tight text-2xl text-ink">No trips yet</h2>
           <p className="mt-2 max-w-prose text-slate">
             When you reserve a stay, it shows up here with its dates, total and cancellation terms.
@@ -275,9 +277,9 @@ function TripSection({
 }) {
   if (reservations.length === 0) return null;
   return (
-    <section aria-labelledby={`${id}-heading`} className="mt-8">
-      <h2 id={`${id}-heading`} className="display-tight text-2xl text-ink">
-        {title} <span className="text-slate">({reservations.length})</span>
+    <section aria-labelledby={`${id}-heading`} className="mt-6 sm:mt-8">
+      <h2 id={`${id}-heading`} className="display-tight text-3xl font-bold text-ink">
+        {title} <span className="tabular text-xl text-slate">({reservations.length})</span>
       </h2>
       <ul className="mt-3 space-y-4">
         {reservations.map((reservation) => (
@@ -313,7 +315,7 @@ function TripTicket({
       muted={cancelled}
       labelledBy={headingId}
       main={
-        <div className="flex gap-4">
+        <div className="flex gap-3 sm:gap-4">
           {stay ? (
             <StayPhoto
               stay={stay}
@@ -326,7 +328,7 @@ function TripTicket({
             <h3 id={headingId} className="display-tight text-2xl text-ink">
               <Link
                 href={routes.stay(reservation.accommodationId)}
-                className="underline-offset-4 hover:underline"
+                className="underline-offset-4 hover:text-canal hover:underline motion-safe:transition-colors"
               >
                 {reservation.accommodationName}
               </Link>
@@ -355,7 +357,7 @@ function TripTicket({
           <div>
             <p className="text-sm text-slate">{cancelled ? 'Was' : 'Total'}</p>
             <p
-              className={`display-tight tabular text-3xl ${cancelled ? 'text-slate line-through' : 'text-ink'}`}
+              className={`display-tight tabular text-3xl font-bold ${cancelled ? 'text-slate line-through' : 'text-canal'}`}
             >
               {money(reservation.price.totalCents)}
             </p>

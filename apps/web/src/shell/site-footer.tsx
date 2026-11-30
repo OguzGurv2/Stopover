@@ -1,14 +1,15 @@
 import { BRAND } from '@stopover/contracts';
 import { readAppConfig } from '@/platform/config';
+import { BrandWordmark } from './brand-mark';
 
 export function SiteFooter() {
   const { mode } = readAppConfig();
   return (
-    <footer className="mt-16 border-t border-rule bg-paper">
-      <div className="mx-auto grid max-w-6xl gap-4 px-4 py-8 text-sm text-slate sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:px-6">
+    <footer className="mt-16 border-t-2 border-brand-sky bg-paper">
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-9 text-sm text-slate sm:grid-cols-2 sm:px-6 lg:px-8">
         <div>
-          <p className="display-tight text-xl text-ink">{BRAND.name}</p>
-          <p className="mt-1 max-w-[48ch]">{BRAND.disclaimer}</p>
+          <BrandWordmark alt={BRAND.name} className="h-auto w-30" />
+          <p className="mt-3 max-w-[48ch]">{BRAND.disclaimer}</p>
         </div>
         <div className="space-y-1 sm:text-right">
           <p>

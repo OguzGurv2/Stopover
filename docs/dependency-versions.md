@@ -54,7 +54,7 @@ pinned by `pnpm-lock.yaml`; CI installs with `--frozen-lockfile`.
 | fake-indexeddb                          | ^6.2.8              | Runs the real IndexedDB store code in unit tests.                                                                                                                   |
 | @playwright/test                        | ^1.65.1             | E2E against the static export (was planned in Phase 1).                                                                                                             |
 | @axe-core/playwright                    | ^4.14.1             | Accessibility checks in the E2E suite.                                                                                                                              |
-| Fonts (files, not packages)             | —                   | Atkinson Hyperlegible Next and Barlow Condensed woff2 files committed with their OFL licences, loaded with `next/font/local`.                                       |
+| Font (file, not package)                | —                   | Atkinson Hyperlegible Next in WOFF2 format, committed with its OFL licence and loaded with `next/font/local`.                                                       |
 
 ## Added in Phase 3
 

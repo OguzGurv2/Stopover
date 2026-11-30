@@ -18,7 +18,7 @@ export function StayGallery({ stay }: { stay: FacadeInput }) {
       <h2 id="gallery-heading" className="sr-only">
         Photos and drawing
       </h2>
-      <div className="overflow-hidden rounded-panel border border-rule bg-rule">
+      <div className="overflow-hidden rounded-panel border border-rule bg-paper">
         {hero ? (
           <StayPhoto
             stay={stay}
@@ -28,7 +28,7 @@ export function StayGallery({ stay }: { stay: FacadeInput }) {
             priority
           />
         ) : null}
-        <ul className={cx('mt-0.5 grid gap-0.5', tiles === 4 ? 'grid-cols-4' : 'grid-cols-3')}>
+        <ul className={cx('mt-1 grid gap-1', tiles === 4 ? 'grid-cols-4' : 'grid-cols-3')}>
           {rest.map((photo) => (
             <li key={photo.id}>
               <StayPhoto
@@ -54,7 +54,7 @@ export function StayGallery({ stay }: { stay: FacadeInput }) {
           </li>
         </ul>
       </div>
-      <div className="mt-2 text-xs text-slate">
+      <div className="mt-2 text-xs leading-relaxed text-slate">
         <p>
           Room photos are Unsplash stock images: they show the kind of room, not this property,
           which is fictional. The building drawing is an original illustration.
@@ -62,7 +62,7 @@ export function StayGallery({ stay }: { stay: FacadeInput }) {
         <ul className="mt-1 flex flex-wrap gap-x-4">
           {photos.map((photo) => (
             <li key={photo.id}>
-              <PhotoCredit photo={photo} />
+              <PhotoCredit photo={photo} className="motion-safe:transition-colors" />
             </li>
           ))}
         </ul>

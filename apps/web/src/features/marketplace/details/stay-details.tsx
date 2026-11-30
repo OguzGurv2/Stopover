@@ -31,7 +31,10 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
       <nav aria-label="Breadcrumb" className="text-sm">
         <ol className="flex flex-wrap items-center gap-1 text-slate">
           <li>
-            <Link href={routes.search()} className="text-canal underline-offset-4 hover:underline">
+            <Link
+              href={routes.search()}
+              className="text-canal underline-offset-4 hover:text-canal-strong hover:underline motion-safe:transition-colors"
+            >
               Stays
             </Link>
           </li>
@@ -41,7 +44,7 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
           <li>
             <Link
               href={routes.search({ destination: stay.destination.name })}
-              className="text-canal underline-offset-4 hover:underline"
+              className="text-canal underline-offset-4 hover:text-canal-strong hover:underline motion-safe:transition-colors"
             >
               {stay.destination.name}
             </Link>
@@ -55,20 +58,24 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
         </ol>
       </nav>
 
-      <header className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-10">
-        <StayGallery stay={summary} />
-        <div className="flex flex-col">
-          <h1 id="stay-name" className="display-tight text-4xl text-ink sm:text-5xl">
+      <header className="mt-4 grid gap-4 sm:mt-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8">
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+          <h1 id="stay-name" className="display-tight text-4xl font-bold text-ink sm:text-5xl">
             {stay.name}
           </h1>
-          <p className="mt-2 text-lg text-slate">{describeLocation(summary)}</p>
+          <p className="mt-2 text-lg text-canal">{describeLocation(summary)}</p>
           <RatingSummary
             ratingAverage={stay.ratingAverage}
             reviewCount={stay.reviewCount}
             size="lg"
-            className="mt-4"
+            className="mt-3"
           />
-          <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-3 border-t border-rule pt-5 text-sm">
+        </div>
+        <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          <StayGallery stay={summary} />
+        </div>
+        <div className="rounded-panel border border-rule border-t-4 border-t-brand-sky bg-paper p-4 sm:p-5 lg:col-start-2 lg:row-start-2 lg:self-start">
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm sm:gap-x-6">
             <dt className="flex items-center gap-1.5 text-slate">
               <IconClock size={16} />
               Check-in
@@ -90,7 +97,7 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
         </div>
       </header>
 
-      <section aria-labelledby="rooms-heading" className="mt-10">
+      <section aria-labelledby="rooms-heading" className="mt-8 border-t border-rule pt-6 sm:mt-10">
         <h2 id="rooms-heading" className="display-tight text-3xl text-ink">
           Rooms and prices
         </h2>
@@ -126,7 +133,7 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
         </div>
       </section>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="mt-8 grid gap-6 border-t border-rule pt-6 sm:mt-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-8">
         <section aria-labelledby="about-heading">
           <h2 id="about-heading" className="display-tight text-3xl text-ink">
             About this stay
@@ -136,16 +143,19 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
             {stay.destination.name}: {stay.destination.summary}
           </p>
         </section>
-        <section aria-labelledby="amenities-heading">
+        <section
+          aria-labelledby="amenities-heading"
+          className="rounded-panel border border-rule bg-paper p-4 sm:p-5 lg:self-start"
+        >
           <h2 id="amenities-heading" className="display-tight text-3xl text-ink">
             Amenities
           </h2>
-          <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
+          <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm sm:gap-x-4">
             {stay.amenities.map((code) => {
               const Icon = AMENITY_ICONS[code];
               return (
                 <li key={code} className="flex items-center gap-2 text-ink">
-                  <Icon size={20} className="shrink-0 text-slate" />
+                  <Icon size={20} className="shrink-0 text-canal" />
                   {AMENITY_LABELS[code]}
                 </li>
               );
@@ -154,7 +164,10 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
         </section>
       </div>
 
-      <section aria-labelledby="reviews-heading" className="mt-12">
+      <section
+        aria-labelledby="reviews-heading"
+        className="mt-8 border-t border-rule pt-6 sm:mt-10"
+      >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 id="reviews-heading" className="display-tight text-3xl text-ink">
             Guest reviews

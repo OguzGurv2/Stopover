@@ -31,10 +31,10 @@ export function NavLinks() {
               href={link.href}
               aria-current={current ? 'page' : undefined}
               className={cx(
-                'inline-flex min-h-11 items-center rounded-control px-3 text-base font-medium',
+                'inline-flex min-h-11 items-center rounded-control px-2 text-sm font-semibold transition-colors sm:px-4 sm:text-base',
                 current
-                  ? 'text-ink underline decoration-canal decoration-[3px] underline-offset-[10px]'
-                  : 'text-slate hover:text-ink',
+                  ? 'bg-canal-tint text-canal-strong'
+                  : 'text-slate hover:bg-mist hover:text-canal-strong',
               )}
             >
               {link.label}

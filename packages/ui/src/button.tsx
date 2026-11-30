@@ -35,7 +35,7 @@ export function buttonClassName({
 }: ButtonStyleOptions = {}): string {
   return cx(
     'inline-flex items-center justify-center rounded-control font-medium leading-tight',
-    'transition-colors duration-150 select-none',
+    'transition-[background-color,border-color,color,scale] duration-150 select-none motion-safe:active:scale-[0.98]',
     'disabled:cursor-not-allowed aria-disabled:cursor-not-allowed',
     VARIANT[variant],
     SIZE[size],

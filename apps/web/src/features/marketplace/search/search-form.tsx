@@ -147,7 +147,7 @@ export function SearchForm({ query, destinations, today, onApply }: SearchFormPr
       onSubmit={onSubmit}
       role="search"
       aria-label="Search stays"
-      className="grid gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)_9.5rem] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_9.5rem_auto] lg:items-start"
+      className="grid gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)_9.5rem] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_9.5rem_auto] lg:items-start lg:gap-4"
     >
       <Combobox
         label="Destination"
@@ -192,8 +192,11 @@ export function SearchForm({ query, destinations, today, onApply }: SearchFormPr
         describeValue={(n) => plural(n, 'guest')}
       />
       <div className="md:col-span-3 lg:col-span-1 lg:pt-6">
-        <Button type="submit" size="md" className="w-full lg:w-auto">
-          <IconSearch size={18} />
+        <Button type="submit" size="md" className="group w-full lg:w-auto lg:px-6">
+          <IconSearch
+            size={18}
+            className="motion-safe:transition-transform motion-safe:group-hover:scale-110"
+          />
           Search
         </Button>
       </div>
